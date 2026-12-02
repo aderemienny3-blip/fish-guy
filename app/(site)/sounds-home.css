@@ -1,0 +1,54 @@
+/* Sounds home: quick picks, sideways shelves, artists row, cover tint. */
+.sounds-main { position: relative; isolation: isolate; }
+
+.tint-backdrop { position: absolute; z-index: -1; pointer-events: none; top: -44px; left: -28px; right: -28px; height: 640px;
+  background: radial-gradient(ellipse 75% 100% at 50% 0%, color-mix(in srgb, var(--tint, rgb(150, 115, 25)) 62%, transparent) 0%, transparent 72%);
+  transition: background .6s ease; }
+
+/* Quick picks */
+.quick-picks { padding: 28px 0 0; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.quick-tile { position: relative; display: flex; align-items: center; min-width: 0; overflow: hidden; border-radius: 6px; background: rgba(245, 241, 230, .07); transition: background .2s ease; }
+.quick-tile:hover, .quick-tile.is-active { background: rgba(245, 241, 230, .14); }
+.quick-tile-link { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; color: #f5f1e6; text-decoration: none; }
+.quick-tile-art { flex: 0 0 56px; width: 56px; height: 56px; }
+.quick-tile-art .cover-art { width: 56px; height: 56px; aspect-ratio: auto; }
+.quick-tile-art .cover-art-empty span { display: none; }
+.quick-tile-art .cover-art-empty svg { width: 20px; height: 20px; }
+.quick-tile-text { display: flex; flex-direction: column; min-width: 0; padding-right: 46px; }
+.quick-tile-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-tile-text small { font-size: 11px; color: #8f8979; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-tile-play { position: absolute; right: 8px; top: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: #d4af37; color: #0a0a0a; cursor: pointer; opacity: 0; transform: translateY(-50%) scale(.9); transition: opacity .15s ease, transform .15s ease; }
+.quick-tile-play svg { width: 16px; height: 16px; }
+.quick-tile:hover .quick-tile-play, .quick-tile-play:focus-visible, .quick-tile.is-active .quick-tile-play { opacity: 1; transform: translateY(-50%) scale(1); }
+.quick-tile-play:disabled { display: none; }
+@media (hover: none) { .quick-tile-play { opacity: 1; transform: translateY(-50%) scale(1); } }
+
+/* Shelves */
+.shelf-tools { display: flex; align-items: center; gap: 10px; }
+.shelf-arrow { display: none; width: 32px; height: 32px; align-items: center; justify-content: center; border: 1px solid #29271f; border-radius: 50%; background: #141414; color: #d4af37; cursor: pointer; }
+.shelf-arrow svg { width: 18px; height: 18px; }
+.shelf-arrow:hover { border-color: #d4af37; }
+@media (hover: hover) and (min-width: 760px) { .shelf-arrow { display: inline-flex; } }
+.shelf-row { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 16px; scrollbar-width: thin; scrollbar-color: #3a372c transparent; }
+.shelf-item { flex: 0 0 clamp(158px, 19vw, 232px); min-width: 0; scroll-snap-align: start; }
+
+/* Artists */
+.artist-chip { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #f5f1e6; text-decoration: none; }
+.artist-chip-avatar { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 50%;
+  border: 1px solid #29271f; background: radial-gradient(circle at 50% 40%, #29271f, #141414 72%); color: #9e8233; font-size: 44px; transition: border-color .2s ease, transform .2s ease; }
+.artist-chip-avatar img { object-fit: cover; }
+.artist-chip:hover .artist-chip-avatar { border-color: #d4af37; transform: translateY(-2px); }
+.artist-chip strong { font-size: 14px; }
+.artist-chip small { font-size: 11px; color: #8f8979; }
+
+@media (max-width: 1000px) { .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .quick-grid { gap: 8px; }
+  .quick-tile-art { flex-basis: 48px; width: 48px; height: 48px; }
+  .quick-tile-art .cover-art { width: 48px; height: 48px; }
+  .shelf-row { gap: 12px; }
+  .tint-backdrop { left: -16px; right: -16px; height: 520px; }
+}
+@media (prefers-reduced-motion: reduce) { .shelf-row { scroll-behavior: auto; } .tint-backdrop, .artist-chip-avatar { transition: none; } }

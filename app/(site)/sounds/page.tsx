@@ -1,13 +1,22 @@
+import Image from 'next/image'
 import Link from 'next/link'
+import { ArtistChip } from '@/components/music/artist-chip'
 import { ArtistSpotlight } from '@/components/music/artist-spotlight'
 import { GenreChips } from '@/components/music/genre-chips'
 import { NoTracksEmptyState } from '@/components/music/empty-state'
-import { TrackCard } from '@/components/music/track-card'
 import { HeroRelease } from '@/components/music/hero-release'
+import { QuickPicks } from '@/components/music/quick-picks'
+import { Shelf, ShelfItem } from '@/components/music/shelf'
+import { TintBackdrop } from '@/components/music/tint-backdrop'
 import { TopTen } from '@/components/music/top-ten'
+import { TrackCard } from '@/components/music/track-card'
 import { getTopTen, hasLibrary } from '@/lib/music/chart'
-import { getSessionHash } from '@/lib/music/session'
 import { GENRES, getSoundsPageData } from '@/lib/music/data'
+import { getSalesCounts } from '@/lib/music/home'
+import { artistsFrom, bySales, genreShelves, quickPicksFrom } from '@/lib/music/home-math'
+import { getPublishedPlaylists } from '@/lib/music/playlists'
+import { getSessionHash } from '@/lib/music/session'
+import '../sounds-home.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,11 +26,26 @@ export default async function SoundsPage({ searchParams }: SoundsPageProps) {
   const { genre } = await searchParams
   const selectedGenre = GENRES.find((item) => item.toLowerCase() === genre?.toLowerCase())
   const data = await getSoundsPageData(selectedGenre)
-  const chart = await getTopTen(data.allTracks)
-  const returning = await hasLibrary(await getSessionHash())
+  const [chart, returning, playlists, sales] = await Promise.all([
+    getTopTen(data.allTracks),
+    getSessionHash().then(hasLibrary),
+    selectedGenre ? Promise.resolve([]) : getPublishedPlaylists(),
+    getSalesCounts(),
+  ])
+
+  // Every row is built from real tracks, artists and sales. A row with nothing in it is not drawn.
+  const filtered = Boolean(selectedGenre)
+  const newReleases = data.tracks.slice(0, 12)
+  const freeTracks = data.tracks.filter((t) => t.isFreeToStream && t.canPlay).slice(0, 12)
+  const topSellers = bySales(data.tracks, sales)
+  const artists = filtered ? [] : artistsFrom(data.allTracks).slice(0, 14)
+  const byGenre = filtered ? [] : genreShelves(data.allTracks, GENRES)
+  const picks = filtered ? [] : quickPicksFrom({ playlists, trending: data.trending, newest: data.tracks.filter((t) => t.canPlay) })
 
   return (
     <main className="page-width sounds-main">
+      <TintBackdrop src={data.latest?.coverImageUrl ?? null} />
+
       <section className="hero-grid" aria-labelledby="sounds-title">
         <div className="hero-copy">
           <p className="eyebrow">THE SOUND OF THE STREETS, ON YOUR SPEAKERS</p>
@@ -39,50 +63,77 @@ export default async function SoundsPage({ searchParams }: SoundsPageProps) {
         <HeroRelease track={data.latest} queue={data.allTracks} />
       </section>
 
-      <ArtistSpotlight artist={data.featuredArtist} />
+      <QuickPicks picks={picks} queue={data.allTracks} />
 
       <section className="genre-area" aria-label="Browse genres">
         <p>Find your frequency</p>
         <GenreChips selected={selectedGenre} />
       </section>
 
-      <section className="section-block" id="new-releases" aria-labelledby="new-releases-title">
-        <div className="section-heading">
-          <div><p className="eyebrow">FRESH FROM THE STUDIO</p><h2 id="new-releases-title">New releases</h2></div>
-          <span className="text-link">{selectedGenre || 'All genres'}</span>
-        </div>
-        {data.newReleases.length > 0 ? (
-          <div className="track-grid">{data.newReleases.map((track) => <TrackCard key={track.id} track={track} queue={data.tracks} />)}</div>
-        ) : data.hasPublishedTracks ? (
-          <NoTracksEmptyState title={`No ${selectedGenre} tracks yet.`} />
-        ) : (
-          <NoTracksEmptyState />
-        )}
-      </section>
+      {!data.hasPublishedTracks && <NoTracksEmptyState />}
+      {data.hasPublishedTracks && newReleases.length === 0 && <NoTracksEmptyState title={`No ${selectedGenre} tracks yet.`} />}
 
-      <section className="section-block" id="fish-guy-top-10" aria-labelledby="top-ten-title">
-        <div className="section-heading">
-          <div><p className="eyebrow">THE CHART</p><h2 id="top-ten-title">Fish Guy Top 10</h2></div>
-          <span className="text-link">Last 30 days · plays and sales</span>
-        </div>
-        {chart.length > 0 ? (
+      {newReleases.length > 0 && (
+        <Shelf id="new-releases" eyebrow="FRESH FROM THE STUDIO" title="New releases" note={selectedGenre || 'All genres'}>
+          {newReleases.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={data.tracks} /></ShelfItem>)}
+        </Shelf>
+      )}
+
+      {data.trending.length > 0 && (
+        <Shelf eyebrow="HEARD AROUND TOWN" title="Trending now" note="Last 30 days · real plays">
+          {data.trending.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={data.trending} showPlays /></ShelfItem>)}
+        </Shelf>
+      )}
+
+      {chart.length > 0 && (
+        <section className="section-block" id="fish-guy-top-10" aria-labelledby="top-ten-title">
+          <div className="section-heading">
+            <div><p className="eyebrow">THE CHART</p><h2 id="top-ten-title">Fish Guy Top 10</h2></div>
+            <span className="text-link">Last 30 days · plays and sales</span>
+          </div>
           <TopTen rows={chart} />
-        ) : (
-          <div className="quiet-empty"><span className="quiet-empty-line" /><p>The chart starts the moment listeners press play or buy. Be the first.</p></div>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section className="section-block" aria-labelledby="trending-title">
-        <div className="section-heading">
-          <div><p className="eyebrow">HEARD AROUND TOWN</p><h2 id="trending-title">Trending now</h2></div>
-          <span className="text-link">Last 30 days · real plays</span>
-        </div>
-        {data.trending.length > 0 ? (
-          <div className="track-grid">{data.trending.map((track) => <TrackCard key={track.id} track={track} queue={data.trending} showPlays />)}</div>
-        ) : (
-          <div className="quiet-empty"><span className="quiet-empty-line" /><p>{data.hasPublishedTracks ? 'No trending tracks yet. Play a release to help it rise.' : 'Trending will appear as artists release music and listeners press play.'}</p></div>
-        )}
-      </section>
+      {playlists.length > 0 && (
+        <Shelf eyebrow="HAND-PICKED" title="Playlists" href="/playlists">
+          {playlists.map((p) => (
+            <ShelfItem key={p.id}>
+              <Link href={`/playlists/${p.slug}`} className="playlist-card">
+                <span className="playlist-cover">{p.coverImageUrl && <Image src={p.coverImageUrl} alt="" fill sizes="230px" unoptimized />}</span>
+                <strong>{p.title}</strong>
+                <small>{p.trackCount} track{p.trackCount === 1 ? '' : 's'}</small>
+              </Link>
+            </ShelfItem>
+          ))}
+        </Shelf>
+      )}
+
+      {freeTracks.length > 0 && (
+        <Shelf eyebrow="NO CARD NEEDED" title="Free to stream" note="Press play">
+          {freeTracks.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={freeTracks} /></ShelfItem>)}
+        </Shelf>
+      )}
+
+      {topSellers.length > 0 && (
+        <Shelf eyebrow="BOUGHT DIRECT FROM THE ARTISTS" title="Best sellers" note="Last 90 days">
+          {topSellers.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={topSellers} /></ShelfItem>)}
+        </Shelf>
+      )}
+
+      {artists.length > 0 && (
+        <Shelf eyebrow="THE VOICES" title="Artists">
+          {artists.map((a) => <ShelfItem key={a.id}><ArtistChip artist={a} /></ShelfItem>)}
+        </Shelf>
+      )}
+
+      {data.featuredArtist && !filtered && <ArtistSpotlight artist={data.featuredArtist} />}
+
+      {byGenre.map((s) => (
+        <Shelf key={s.genre} title={s.genre} href={`/sounds?genre=${encodeURIComponent(s.genre)}`} hrefLabel="See all">
+          {s.tracks.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={s.tracks} /></ShelfItem>)}
+        </Shelf>
+      ))}
     </main>
   )
 }
