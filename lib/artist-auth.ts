@@ -26,8 +26,11 @@ export async function requestArtistCode(rawEmail: string): Promise<{ ok: boolean
   const recent = await db.artistCode.count({ where: { email, createdAt: { gte: new Date(Date.now() - SEND_WINDOW_MS) } } });
   if (recent >= MAX_SENDS) return { ok: false, error: "Too many codes requested. Try again in a few minutes." };
 
-  const artist = await db.artist.findFirst({ where: { email }, select: { id: true } });
-  if (!artist) return { ok: true }; // looks the same as success
+  const artist = await db.artist.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { id: true } });
+  if (!artist) {
+    console.warn("artist sign-in: no artist with this email on file:", email);
+    return { ok: true }; // looks the same as success
+  }
 
   const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
   await db.artistCode.create({ data: { email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_TTL_MS) } });

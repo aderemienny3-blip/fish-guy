@@ -25,7 +25,7 @@ export async function approveApplication(fd: FormData) {
   if (app.email && (await emailInUse(app.email))) bail("/admin/music/applications", "That email is already used by another artist or label team.");
   const slug = await uniqueArtistSlug(app.artistName);
   await db.$transaction([
-    db.artist.create({ data: { slug, name: app.artistName, email: app.email, bio: app.message } }),
+    db.artist.create({ data: { slug, name: app.artistName, email: app.email?.trim().toLowerCase() || null, bio: app.message } }),
     db.artistApplication.update({ where: { id }, data: { status: "APPROVED", reviewedAt: new Date() } }),
   ]);
   redirect("/admin/music/applications?saved=1");
