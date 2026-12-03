@@ -14,6 +14,7 @@ import { orderAttribution } from "@/lib/attribution";
 import { PAID_STATUSES } from "@/lib/admin/orders";
 import { applyReferralAndCredit, referralEligibility } from "@/lib/referral-math";
 import { creditBalance, findCode, getReferralSettings } from "@/lib/referrals";
+import { allow } from "@/lib/rate-limit";
 
 const HOLD_MINUTES = 30;
 
@@ -37,6 +38,7 @@ const Body = z.object({
 class CheckoutError extends Error {}
 
 export async function POST(req: Request) {
+  if (!(await allow("checkout", 30, 3600))) return NextResponse.json({ error: "Too many orders from this connection. Please wait a little and try again." }, { status: 429 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Please check your details and try again." }, { status: 400 });

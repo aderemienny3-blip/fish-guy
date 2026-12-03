@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { normalizeNgPhone } from "@/lib/phone";
 import { sendEmail } from "@/lib/notify";
+import { allow } from "@/lib/rate-limit";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const clean = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -12,6 +13,7 @@ const clean = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").
 export async function requestBulkQuote(fd: FormData) {
   if (clean(fd, "website", 50)) redirect("/bulk?thanks=1"); // hidden field: only bots fill it
   const fail = (m: string): never => redirect(`/bulk?error=${encodeURIComponent(m)}`);
+  if (!(await allow("bulk", 6, 3600))) fail("Too many requests from this connection. Please try again later.");
   const name = clean(fd, "name", 80);
   const phone = normalizeNgPhone(clean(fd, "phone", 20));
   const items = clean(fd, "items", 1000);

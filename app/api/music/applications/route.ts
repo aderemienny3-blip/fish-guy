@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { allow } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 export async function POST(request: Request) {
+  if (!(await allow("apply", 5, 3600))) return NextResponse.json({ error: "Too many applications from this connection. Try again later." }, { status: 429 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Please check the application details." }, { status: 400 });

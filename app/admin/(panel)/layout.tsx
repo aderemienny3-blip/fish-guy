@@ -13,6 +13,7 @@ const NAV: { href: string; label: string; roles: AdminRole[]; exact?: boolean }[
   { href: "/admin", label: "Overview", roles: MGR, exact: true },
   { href: "/admin/orders", label: "Orders", roles: ALL, exact: true },
   { href: "/admin/orders/manifest", label: "Delivery manifest", roles: ALL },
+  { href: "/admin/security", label: "Two-step sign-in", roles: ALL },
   { href: "/admin/products", label: "Products", roles: MGR },
   { href: "/admin/delivery", label: "Delivery", roles: MGR },
   { href: "/admin/alerts", label: "Order alerts", roles: MGR },

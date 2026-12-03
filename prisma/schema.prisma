@@ -221,6 +221,9 @@ model AdminUser {
   failedLogins Int       @default(0)
   lockedUntil  DateTime?
   lastLoginAt  DateTime?
+  totpSecret   String?
+  totpEnabledAt DateTime?
+  totpLastStep Int?
   createdAt    DateTime  @default(now())
   deliveries   Order[]   @relation("OrderRider")
 }
@@ -604,6 +607,15 @@ model SyncRequest {
 
   @@index([status, createdAt])
   @@index([email, createdAt])
+}
+
+model RateHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@index([createdAt])
 }
 
 model FunnelEvent {

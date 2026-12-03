@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { SYNC_USES, emailAdmins } from "@/lib/sync";
 import { nairaToKobo, str } from "@/lib/admin/format";
+import { allow } from "@/lib/rate-limit";
 
 const enc = encodeURIComponent;
 
@@ -12,6 +13,7 @@ export async function requestSync(fd: FormData) {
   const back = `/sync/${enc(slug)}`;
   const fail = (m: string): never => redirect(`${back}?error=${enc(m)}`);
   if (str(fd, "website")) redirect(`${back}?thanks=1`); // hidden field only bots fill in
+  if (!(await allow("sync", 6, 3600))) fail("Too many requests from this connection. Please try again later.");
   const track = await db.track.findFirst({ where: { slug, isPublished: true, syncAvailable: true }, select: { id: true, title: true, artist: { select: { name: true } } } });
   if (!track) redirect("/sync");
 

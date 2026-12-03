@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GET as expireOrders } from "../expire-orders/route";
 import { runReorderReminders, runUnpaidReminders } from "@/lib/reminders";
+import { purgeRateHits } from "@/lib/rate-limit";
 
 // One scheduled call does all the timed jobs. Call it every 5 minutes with: Authorization: Bearer $CRON_SECRET
 // 1) release unpaid orders, 2) remind people who have not paid yet, 3) nudge customers who agreed to reorder reminders.
@@ -12,5 +13,6 @@ export async function GET(req: Request) {
   try { out.expire = await (await expireOrders(req)).json(); } catch (e) { out.expire = { error: String(e) }; }
   try { out.unpaid = await runUnpaidReminders(); } catch (e) { out.unpaid = { error: String(e) }; }
   try { out.reorder = await runReorderReminders(); } catch (e) { out.reorder = { error: String(e) }; }
+  try { out.rateHits = await purgeRateHits(); } catch (e) { out.rateHits = { error: String(e) }; }
   return NextResponse.json(out);
 }

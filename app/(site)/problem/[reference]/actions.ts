@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/notify";
 import { COMPLAINT_KINDS } from "@/lib/complaints";
+import { allow } from "@/lib/rate-limit";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -14,6 +15,7 @@ export async function reportProblem(fd: FormData) {
   if (!/^FG-[A-F0-9]{16}$/.test(reference)) redirect("/shop");
   const fail = (m: string): never => redirect(`${back}?error=${encodeURIComponent(m)}`);
 
+  if (!(await allow("problem", 10, 3600))) fail("Too many reports from this connection. Please try again later.");
   const kind = String(fd.get("kind") ?? "");
   const message = String(fd.get("message") ?? "").trim().slice(0, 1000);
   if (!(kind in COMPLAINT_KINDS)) fail("Choose what went wrong.");
