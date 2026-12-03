@@ -7,6 +7,7 @@ import { normalizeIsrc } from "@/lib/music/isrc";
 import { emailInUse } from "@/lib/label-data";
 import { bail, isUniqueError, nairaToKobo, slugify, str } from "@/lib/admin/format";
 import { GENRES } from "@/lib/music/data";
+import { sendEmail } from "@/lib/notify";
 
 const RESERVED = new Set(["apply", "return"]);
 const httpsOrEmpty = (v: string) => v === "" || /^https:\/\//i.test(v) || /^\/api\/shop\/photo\?p=products%2F[A-Za-z0-9._-]{1,150}$/.test(v);
@@ -28,6 +29,10 @@ export async function approveApplication(fd: FormData) {
     db.artist.create({ data: { slug, name: app.artistName, email: app.email?.trim().toLowerCase() || null, bio: app.message } }),
     db.artistApplication.update({ where: { id }, data: { status: "APPROVED", reviewedAt: new Date() } }),
   ]);
+  if (app.email) {
+    const site = process.env.NEXT_PUBLIC_SITE_URL || "";
+    await sendEmail(app.email, "Your Fish Guy Sounds application is approved", `<div style="font-family:Arial,sans-serif;max-width:480px"><p>Good news, ${app.artistName.replace(/[^\w .-]/g, "")} is approved on Fish Guy Sounds.</p><p>Sign in with this email address at <a href="${site}/artist/login">${site}/artist/login</a>. We send you a 6-digit code, no password. From your dashboard you can upload tracks for review.</p></div>`);
+  }
   redirect("/admin/music/applications?saved=1");
 }
 

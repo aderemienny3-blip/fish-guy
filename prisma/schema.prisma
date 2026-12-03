@@ -306,6 +306,7 @@ model Artist {
   isFeatured Boolean  @default(false)
   createdAt  DateTime @default(now())
   tracks     Track[]
+  invites    ArtistInvite[]
   announcements FanAnnouncement[]
   labelId    String?
   verifiedAt DateTime?
@@ -345,6 +346,9 @@ model Track {
   copyrightOwner    String?
   copyrightYear     Int?
   takedownReports   TakedownReport[]
+  submittedByArtist Boolean          @default(false)
+  syncAvailable     Boolean          @default(false)
+  syncRequests      SyncRequest[]
 
   payWhatYouWant  Boolean          @default(false)
   suggestedKobo   Int?
@@ -567,6 +571,39 @@ model CreditEntry {
 
   @@unique([orderId, kind])
   @@index([customerId, createdAt])
+}
+
+model ArtistInvite {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  label     String
+  expiresAt DateTime
+  usedAt    DateTime?
+  artistId  String?
+  artist    Artist?  @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model SyncRequest {
+  id        String   @id @default(cuid())
+  trackId   String
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  name      String
+  email     String
+  company   String?
+  useType   String
+  details   String
+  territory String?
+  duration  String?
+  budgetKobo Int?
+  status    String   @default("NEW")
+  quoteKobo Int?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email, createdAt])
 }
 
 model FunnelEvent {

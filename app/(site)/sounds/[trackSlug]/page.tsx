@@ -11,6 +11,7 @@ import { getSessionHash } from '@/lib/music/session'
 import { SUPERFAN_TRACKS } from '@/lib/artist-math'
 import { formatRelease, getSaleInfo } from '@/lib/music/sales'
 import { formatDuration } from '@/lib/music/format'
+import { db } from '@/lib/db'
 
 type TrackPageProps = { params: Promise<{ trackSlug: string }> }
 
@@ -25,6 +26,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
   const [track, catalog] = await Promise.all([getTrackBySlug(trackSlug), getSoundsPageData()])
   if (!track) notFound()
   const sale = await getSaleInfo(track.id)
+  const syncOpen = Boolean((await db.track.findUnique({ where: { id: track.id }, select: { syncAvailable: true } }))?.syncAvailable)
   const owned = track.isSuperfanOnly ? await boughtTrackCount(await getSessionHash(), track.artistId) : 0
   const unlocked = track.isSuperfanOnly && owned >= SUPERFAN_TRACKS
   const queue = catalog.tracks.some((item) => item.id === track.id) ? catalog.tracks : [track, ...catalog.tracks]
@@ -52,6 +54,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
           {track.priceKobo > 0 && <CheckoutForm trackId={track.id} title={track.title} priceKobo={track.priceKobo} payWhatYouWant={Boolean(sale?.payWhatYouWant)} suggestedKobo={sale?.suggestedKobo ?? null} soldOut={sale?.editionLeft === 0} preOrderLabel={sale && !sale.released ? 'preorder' : ''} />}
           {!track.canPlay && <p className="library-note">Audio for this release is not available yet.</p>}
           <p className="library-note">{track.copyrightLine}</p>
+          {syncOpen && <p className="library-note"><Link href={`/sync/${track.slug}`}>License this track</Link> for a video, advert or show.</p>}
           <p className="library-note"><Link href={`/report-track?track=${track.slug}`}>Report this track</Link></p>
         </div>
       </section>

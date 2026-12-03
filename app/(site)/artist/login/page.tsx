@@ -20,7 +20,7 @@ export default async function ArtistLogin({ searchParams }: { searchParams: Prom
         <form action={sendArtistCode} className="account-card">
           <label>Your email<input name="email" type="email" autoComplete="email" required /></label>
           <button className="button button-gold" type="submit">Email me a code</button>
-          <p className="account-note">If that email belongs to an artist on Fish Guy Sounds, a 6-digit code is on its way. Not on Sounds yet? <Link href="/sounds/apply">Apply here</Link>.</p>
+          <p className="account-note">If that email belongs to an artist on Fish Guy Sounds, a 6-digit code is on its way. Not on Sounds yet? <Link href="/artist/join">See how to join</Link>.</p>
         </form>
       ) : (
         <form action={checkArtistCode} className="account-card">

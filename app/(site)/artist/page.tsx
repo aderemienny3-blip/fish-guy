@@ -96,6 +96,7 @@ export default async function ArtistDashboard({ searchParams }: { searchParams: 
       <p className="eyebrow">ARTIST DASHBOARD</p>
       <div className="ad-head">
         <h1>{artist.name}</h1>
+        {access.via === "artist" && <Link href="/artist/upload" className="button button-gold">Upload a track</Link>}
         <form action={artistLogout}><button className="button button-outline" type="submit">Sign out</button></form>
       </div>
       {artists.length > 1 && (
