@@ -1,3 +1,4 @@
+import { coverAlt } from '@/lib/music/a11y'
 import Link from 'next/link'
 import { DownloadButtons } from '@/components/music/download-buttons'
 import { CoverArtwork } from '@/components/music/site-shell'
@@ -22,7 +23,7 @@ export default async function LibraryPage() {
         <div className="library-list" aria-label="Purchased tracks">
           {items.map((item) => (
             <article className="library-item" key={item.orderItemId}>
-              <CoverArtwork src={item.coverImageUrl} alt={`${item.title} cover art`} className="library-cover" />
+              <CoverArtwork src={item.coverImageUrl} alt={coverAlt(item.title, item.artistName)} className="library-cover" />
               <div><h2>{item.title}</h2><p>{item.artistName} · {formatNaira(item.priceKobo)}</p><p>Purchased {item.purchasedAt ? new Date(item.purchasedAt).toLocaleDateString('en-NG') : '—'}</p></div>
               <DownloadButtons orderItemId={item.orderItemId} hasMp3={Boolean(item.hasMp3)} hasWav={Boolean(item.hasWav)} />
             </article>

@@ -36,24 +36,37 @@ export async function SiteFooter() {
     <footer className="site-footer">
       <Link href="/" className="footer-brand">FISH GUY</Link>
       <p>{music ? "Frozen food for Lagos. Independent sounds for the kitchen." : "Frozen food for Lagos."}</p>
-      <nav className="footer-links" aria-label="Footer navigation">
-        <Link href="/shop">Shop</Link>
-        {music && <Link href="/sounds">Sounds</Link>}
-        {music && <Link href="/library">My library</Link>}
-        <Link href="/account">My account</Link>
-        <Link href="/student">Student discount</Link>
-        {music && <Link href="/advertise">Advertise your music</Link>}
-        {music && <Link href="/sounds/apply">Artist application</Link>}
-        {music && <Link href="/report-track">Report a copyright issue</Link>}
-        {music && <Link href="/artist/login">Artist sign in</Link>}
-        <Link href="/business">Order for your business</Link>
-        <Link href="/bulk">Bulk and event orders</Link>
-        {music && <Link href="/label/login">Label sign in</Link>}
-        <Link href="/delivery-refunds">Delivery &amp; refunds</Link>
-        <Link href="/terms">Terms</Link>
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/contact">Contact</Link>
-      </nav>
+      <div className="footer-groups">
+        <div className="footer-group">
+          <h2 className="footer-heading">Shop &amp; help</h2>
+          <nav className="footer-links" aria-label="Shop and company links">
+            <Link href="/shop">Shop</Link>
+            <Link href="/account">My account</Link>
+            <Link href="/student">Student discount</Link>
+            <Link href="/business">Order for your business</Link>
+            <Link href="/bulk">Bulk and event orders</Link>
+            <Link href="/delivery-refunds">Delivery &amp; refunds</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
+        </div>
+        {music && (
+          <div className="footer-group">
+            <h2 className="footer-heading">Fish Guy Sounds</h2>
+            <nav className="footer-links" aria-label="Fish Guy Sounds links">
+              <Link href="/sounds">Sounds</Link>
+              <Link href="/library">My library</Link>
+              <Link href="/artist/login">Artist sign in</Link>
+              <Link href="/label/login">Label sign in</Link>
+              <Link href="/advertise">Advertise your music</Link>
+              <Link href="/sounds/apply">Artist application</Link>
+              <Link href="/sync">License music</Link>
+              <Link href="/report-track">Report a copyright issue</Link>
+            </nav>
+          </div>
+        )}
+      </div>
     </footer>
   )
 }
@@ -64,7 +77,7 @@ export function CoverArtwork({ src, alt, className = '' }: { src: string | null;
       {src ? (
         <Image src={src} alt={alt} fill sizes="(max-width: 640px) 45vw, 240px" unoptimized />
       ) : (
-        <div className="cover-art-empty" role="img" aria-label={`${alt} artwork not available`}>
+        <div className="cover-art-empty" role="img" aria-label={`${alt} (image not uploaded yet)`}>
           <Disc3 aria-hidden="true" />
           <span>Artwork pending</span>
         </div>

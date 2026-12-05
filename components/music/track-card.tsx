@@ -1,5 +1,6 @@
 'use client'
 
+import { coverAlt } from '@/lib/music/a11y'
 import Link from 'next/link'
 import { Pause, Play } from 'lucide-react'
 import { useMusicPlayer } from '@/components/music/music-player'
@@ -16,7 +17,7 @@ export function TrackCard({ track, queue, showPlays = false }: { track: MusicTra
     <article className={`track-card ${active ? 'is-active' : ''}`}>
       <div className="track-card-art-wrap">
         <Link href={`/sounds/${track.slug}`} aria-label={`View ${track.title} by ${track.artistName}`}>
-          <CoverArtwork src={track.coverImageUrl} alt={`${track.title} cover art`} className="track-card-art" />
+          <CoverArtwork src={track.coverImageUrl} alt={coverAlt(track.title, track.artistName)} className="track-card-art" />
         </Link>
         {active && isPlaying && <span className="card-eq" aria-hidden="true"><i /><i /><i /></span>}
         <button

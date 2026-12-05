@@ -1,7 +1,9 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { ChevronDown, ChevronUp, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import Link from 'next/link'
+import { clock, coverAlt } from '@/lib/music/a11y'
 import type { MusicTrack } from '@/lib/music/data'
 import { formatDuration } from '@/lib/music/format'
 import { CoverArtwork } from '@/components/music/site-shell'
@@ -38,6 +40,7 @@ type MusicPlayerContextValue = {
 const MusicPlayerContext = createContext<MusicPlayerContextValue | null>(null)
 const MUTE_PREFERENCE_KEY = 'fish-guy-sounds-muted-v1'
 const VOLUME_KEY = 'fish-guy-sounds-volume-v1'
+const COMPACT_KEY = 'fish-guy-sounds-compact-v1'
 // A one-frame silent clip. Playing it inside the tap unlocks audio on iPhones before the real track has loaded.
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
 
@@ -417,16 +420,44 @@ export function useMusicPlayer() {
 export function MiniPlayer() {
   const { currentTrack, isPlaying, isShuffle, isStarting, notice, currentTime, duration, volume, isMuted, isBuffering, isPreview, repeatOne, toggleRepeat, togglePlayback, startQueue, playNext, playPrevious, toggleShuffle, toggleMute, setVolume, seek } = useMusicPlayer()
   const [fullOpen, setFullOpen] = useState(false)
+  const asideRef = useRef<HTMLElement>(null)
+  const [compact, setCompact] = useState(false)
+  // Small phones start with the slim bar. The choice is remembered.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(COMPACT_KEY)
+      setCompact(saved === null ? window.matchMedia('(max-width: 480px)').matches : saved === 'true')
+    } catch { /* storage unavailable */ }
+  }, [])
+  const toggleCompact = () => setCompact((v) => {
+    const next = !v
+    try { window.localStorage.setItem(COMPACT_KEY, String(next)) } catch { /* storage unavailable */ }
+    return next
+  })
+  // Tells the page how tall the bar really is, so the page padding and the floating buttons always clear it.
+  useEffect(() => {
+    const el = asideRef.current
+    if (!el) return
+    const root = document.documentElement
+    const set = () => root.style.setProperty('--player-h', `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    set()
+    if (typeof ResizeObserver === 'undefined') return () => root.style.removeProperty('--player-h')
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => { ro.disconnect(); root.style.removeProperty('--player-h') }
+  }, [])
   const maxDuration = duration || currentTrack?.durationSeconds || 0
   const onPlay = () => { if (currentTrack) togglePlayback(); else void startQueue() }
 
   return (
-    <aside className={`mini-player ${currentTrack ? '' : 'is-idle'}`} aria-label="Music player">
+    <aside ref={asideRef} className={`mini-player ${currentTrack ? '' : 'is-idle'} ${compact ? 'is-compact' : ''}`} aria-label="Music player">
+      <span className="player-sr" role="status" aria-live="polite">{currentTrack ? `${isPlaying ? 'Playing' : 'Paused'}: ${currentTrack.title} by ${currentTrack.artistName}` : ''}</span>
+      {currentTrack && <span className="player-sliver" aria-hidden="true" style={{ width: `${maxDuration ? Math.min(100, (currentTime / maxDuration) * 100) : 0}%` }} />}
       <div className="player-track">
         {currentTrack ? (
           <>
-            <button type="button" className="player-expand" aria-label="Open full player" onClick={() => setFullOpen(true)}><CoverArtwork src={currentTrack.coverImageUrl} alt={`${currentTrack.title} cover art`} className="player-cover" /></button>
-            <div className="player-track-copy"><strong>{currentTrack.title}</strong><span>{currentTrack.artistName}{isBuffering ? ' · Buffering…' : ''}</span>{isPreview && <a className="player-preview" href={`/sounds/${currentTrack.slug}`}>30-second preview · Get the full track</a>}</div>
+            <button type="button" className="player-expand" aria-label="Open full player" onClick={() => setFullOpen(true)}><CoverArtwork src={currentTrack.coverImageUrl} alt={coverAlt(currentTrack.title, currentTrack.artistName)} className="player-cover" /></button>
+            <div className="player-track-copy"><strong>{currentTrack.title}</strong><span>{currentTrack.artistName}{isBuffering ? ' · Buffering…' : ''}</span>{isPreview && <Link className="player-preview" href={`/sounds/${currentTrack.slug}`}>30-second preview · Get the full track</Link>}</div>
           </>
         ) : (
           <div className="player-empty" aria-live="polite">
@@ -444,10 +475,11 @@ export function MiniPlayer() {
             {isPlaying ? <Pause fill="currentColor" aria-hidden="true" /> : <Play fill="currentColor" aria-hidden="true" />}
           </button>
           <button className="player-icon-button" type="button" aria-label="Next track" disabled={!currentTrack} onClick={playNext}><SkipForward aria-hidden="true" /></button>
+          <button className="player-icon-button player-collapse" type="button" aria-label={compact ? 'Expand player' : 'Make player smaller'} aria-expanded={!compact} onClick={toggleCompact}>{compact ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}</button>
         </div>
         <div className="player-progress">
           <span>{formatDuration(Math.floor(currentTime))}</span>
-          <input aria-label="Track position" type="range" min="0" max={maxDuration || 1} step="1" value={Math.min(currentTime, maxDuration || 0)} disabled={!currentTrack || !duration} onChange={(event) => seek(Number(event.target.value))} />
+          <input aria-label="Track position" aria-valuetext={`${clock(currentTime)} of ${clock(maxDuration)}`} type="range" min="0" max={maxDuration || 1} step="1" value={Math.min(currentTime, maxDuration || 0)} disabled={!currentTrack || !duration} onChange={(event) => seek(Number(event.target.value))} />
           <span>{formatDuration(Math.floor(maxDuration))}</span>
         </div>
       </div>
@@ -455,7 +487,7 @@ export function MiniPlayer() {
         <button className="player-icon-button" type="button" aria-label={isMuted ? 'Unmute music' : 'Mute music'} onClick={toggleMute}>
           {isMuted || volume === 0 ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
         </button>
-        <input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={isMuted ? 0 : volume} onChange={(event) => setVolume(Number(event.target.value))} />
+        <input aria-label="Volume" aria-valuetext={isMuted ? 'Muted' : `${Math.round(volume * 100)} percent`} type="range" min="0" max="1" step="0.01" value={isMuted ? 0 : volume} onChange={(event) => setVolume(Number(event.target.value))} />
       </div>
       {fullOpen && currentTrack && (
         <NowPlaying track={currentTrack} isPlaying={isPlaying} isPreview={isPreview} currentTime={currentTime} duration={duration}

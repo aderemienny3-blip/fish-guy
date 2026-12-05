@@ -27,6 +27,7 @@ import { siteUrl } from "@/lib/seo";
 import "./trust.css";
 import "./track.css";
 import "./messages.css";
+import "./player-layout.css";
 import { SourceCapture } from "@/components/track/source-capture";
 import { MetaPixel } from "@/components/track/meta-pixel";
 import { ConsentBanner } from "@/components/track/consent-banner";

@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { ChevronDown, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { CoverArtwork } from '@/components/music/site-shell'
 import { formatDuration } from '@/lib/music/format'
+import { clock, coverAlt } from '@/lib/music/a11y'
 import type { MusicTrack } from '@/lib/music/data'
 
 type Props = {
@@ -34,9 +35,9 @@ export function NowPlaying({ track, isPlaying, isPreview, currentTime, duration,
 
   return (
     <div className="now-playing" role="dialog" aria-modal="true" aria-label="Now playing">
-      <button type="button" className="now-playing-close" onClick={onClose} aria-label="Close full player"><ChevronDown aria-hidden="true" /></button>
+      <button type="button" autoFocus className="now-playing-close" onClick={onClose} aria-label="Close full player"><ChevronDown aria-hidden="true" /></button>
       <div className="now-playing-inner">
-        <CoverArtwork src={track.coverImageUrl} alt={`${track.title} cover art`} className={`now-playing-cover ${isPlaying ? 'is-playing' : ''}`} />
+        <CoverArtwork src={track.coverImageUrl} alt={coverAlt(track.title, track.artistName)} className={`now-playing-cover ${isPlaying ? 'is-playing' : ''}`} />
         <div className="now-playing-copy">
           <h2>{track.title}</h2>
           <Link href={`/artists/${track.artistSlug}`} onClick={onClose}>{track.artistName}</Link>
@@ -44,7 +45,7 @@ export function NowPlaying({ track, isPlaying, isPreview, currentTime, duration,
         </div>
         <div className="now-playing-progress">
           <span>{formatDuration(Math.floor(currentTime))}</span>
-          <input aria-label="Track position" type="range" min="0" max={max || 1} step="1" value={Math.min(currentTime, max || 0)} disabled={!duration} onChange={(e) => onSeek(Number(e.target.value))} />
+          <input aria-label="Track position" aria-valuetext={`${clock(currentTime)} of ${clock(max)}`} type="range" min="0" max={max || 1} step="1" value={Math.min(currentTime, max || 0)} disabled={!duration} onChange={(e) => onSeek(Number(e.target.value))} />
           <span>{formatDuration(Math.floor(max))}</span>
         </div>
         <div className="now-playing-controls">

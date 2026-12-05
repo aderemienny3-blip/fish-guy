@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
@@ -16,7 +17,7 @@ export default function Terms() {
         <p>Payments are processed securely by Paystack, by card, bank transfer or USSD. Unpaid orders are released after 30 minutes.</p>
       </Section>
       <Section title="Delivery and refunds">
-        <p>Delivery areas, times, the cold-chain rules and our refund process are in our <a href="/delivery-refunds">delivery and refunds policy</a>, which forms part of these terms.</p>
+        <p>Delivery areas, times, the cold-chain rules and our refund process are in our <Link href="/delivery-refunds">delivery and refunds policy</Link>, which forms part of these terms.</p>
       </Section>
       <Section title="Student discount">
         <p>The student discount is for people currently studying at a university, polytechnic or college of education in Lagos. It needs a successful verification, works only with the phone number you applied with, applies to food (not delivery fees), and lasts for the period shown on your status page. We may refuse or withdraw it if the information given is false.</p>
@@ -34,7 +35,7 @@ export default function Terms() {
         <p>We take care to deliver safe food, but we are not liable for losses that were not reasonably foreseeable. Nothing here limits your rights under Nigerian consumer law.</p>
       </Section>
       <Section title="Changes">
-        <p>We may update these terms. The date at the bottom shows when they last changed. Questions? See our <a href="/contact">contact page</a>.</p>
+        <p>We may update these terms. The date at the bottom shows when they last changed. Questions? See our <Link href="/contact">contact page</Link>.</p>
       </Section>
     </LegalPage>
   );

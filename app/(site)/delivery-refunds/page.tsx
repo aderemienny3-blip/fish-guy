@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
@@ -18,7 +19,7 @@ export default function DeliveryRefunds() {
         <p>Our rider will call you on arrival. If nobody can be reached, we will contact you to agree a new time. Because this is frozen food, we may not be able to keep an order for long, so please answer the phone during your slot.</p>
       </Section>
       <Section title="Problems with your order">
-        <p>Please tell us within {h} hours of delivery if an item is missing, wrong, damaged or arrived thawed. Send your order number, and a photo if you can, through our <a href="/contact">contact page</a>.</p>
+        <p>Please tell us within {h} hours of delivery if an item is missing, wrong, damaged or arrived thawed. Send your order number, and a photo if you can, through our <Link href="/contact">contact page</Link>.</p>
         <p>If the problem is confirmed we will replace the item or refund it. Refunds go back to the original payment method.</p>
       </Section>
       <Section title="Cancelled orders and failed payments">

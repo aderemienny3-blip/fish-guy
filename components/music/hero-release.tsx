@@ -1,5 +1,6 @@
 'use client'
 
+import { coverAlt } from '@/lib/music/a11y'
 import Link from 'next/link'
 import { Pause, Play } from 'lucide-react'
 import { useMusicPlayer } from '@/components/music/music-player'
@@ -34,7 +35,7 @@ export function HeroRelease({ track, queue }: { track: MusicTrack | null; queue:
       <div className="hero-card-top"><span>NEW RELEASE</span><span>{track.genre}</span></div>
       <div className="hero-release-body">
         <Link href={`/sounds/${track.slug}`} className="hero-release-cover" aria-label={`View ${track.title}`}>
-          <CoverArtwork src={track.coverImageUrl} alt={`${track.title} cover art`} />
+          <CoverArtwork src={track.coverImageUrl} alt={coverAlt(track.title, track.artistName)} />
         </Link>
         <div className="hero-release-copy">
           <Link href={`/sounds/${track.slug}`} className="hero-release-title">{track.title}</Link>

@@ -1,5 +1,6 @@
 'use client'
 
+import { coverAlt } from '@/lib/music/a11y'
 import Link from 'next/link'
 import { Pause, Play } from 'lucide-react'
 import { useMusicPlayer } from '@/components/music/music-player'
@@ -20,7 +21,7 @@ export function QuickPicks({ picks, queue }: { picks: QuickPick[]; queue: MusicT
           return (
             <div key={p.key} className={`quick-tile ${active ? 'is-active' : ''}`}>
               <Link href={p.href} className="quick-tile-link">
-                <span className="quick-tile-art"><CoverArtwork src={p.coverUrl} alt={`${p.title} cover art`} /></span>
+                <span className="quick-tile-art"><CoverArtwork src={p.coverUrl} alt={p.track ? coverAlt(p.title, p.track.artistName) : `Cover art for playlist ${p.title}`} /></span>
                 <span className="quick-tile-text"><strong>{p.title}</strong><small>{p.subtitle}</small></span>
               </Link>
               {p.track && (

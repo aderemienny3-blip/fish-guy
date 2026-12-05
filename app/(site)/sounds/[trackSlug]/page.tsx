@@ -1,3 +1,4 @@
+import { coverAlt } from '@/lib/music/a11y'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { VerifiedBadge } from '@/components/music/verified-badge'
@@ -35,7 +36,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
     <main className="page-width track-page">
       <nav className="breadcrumb" aria-label="Breadcrumb"><Link href="/sounds">Sounds</Link><span aria-hidden="true">/</span><Link href={`/artists/${track.artistSlug}`}>{track.artistName}</Link><span aria-hidden="true">/</span><span>{track.title}</span></nav>
       <section className="track-detail-grid" aria-labelledby="track-title">
-        <CoverArtwork src={track.coverImageUrl} alt={`${track.title} cover art`} className="track-detail-art" />
+        <CoverArtwork src={track.coverImageUrl} alt={coverAlt(track.title, track.artistName)} className="track-detail-art" />
         <div className="track-info">
           <p className="eyebrow">{track.genre}{track.mood ? ` · ${track.mood}` : ''}</p>
           <h1 id="track-title">{track.title}</h1>

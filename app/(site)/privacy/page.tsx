@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
@@ -36,7 +37,7 @@ export default function Privacy() {
         <p>We keep a record of the messages we send (who, when, what kind and whether it was delivered) to help with support and to show what was sent. The text of the message is not kept in that record.</p>
       </Section>
       <Section title="Your rights">
-        <p>You can ask to see, correct or delete your information, and object to how we use it. {BUSINESS.email ? <>Email <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.</> : <>Use our <a href="/contact">contact page</a>.</>} You may also complain to the Nigeria Data Protection Commission.</p>
+        <p>You can ask to see, correct or delete your information, and object to how we use it. {BUSINESS.email ? <>Email <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.</> : <>Use our <Link href="/contact">contact page</Link>.</>} You may also complain to the Nigeria Data Protection Commission.</p>
       </Section>
     </LegalPage>
   );

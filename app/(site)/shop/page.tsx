@@ -32,7 +32,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {categories.map((c) => (
             <Link href={`/shop?category=${c.slug}`} aria-current={selected?.slug === c.slug ? "page" : undefined} key={c.slug}>{c.label}</Link>
           ))}
-          {addOns.length > 0 && <a href="/shop#add-ons" className="filter-addons">Add-ons</a>}
+          {addOns.length > 0 && <Link href="/shop#add-ons" className="filter-addons">Add-ons</Link>}
         </nav>
       )}
       <section id="products" aria-label="Products">
