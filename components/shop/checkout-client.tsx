@@ -227,7 +227,7 @@ export function CheckoutClient({ zones, slots, today, lastDay, student, pickup, 
             </select>
           </label>
           <label className="span-2">{isPickup ? "Note for the store (optional)" : "Note for the rider (optional)"}<input name="notes" maxLength={300} /></label>
-          <p className="field-note span-2">{isPickup ? "Slots need at least 2 hours to pack your order." : "We deliver across Lagos (except Ikorodu) and selected Ogun campus areas. Slots need at least 2 hours to pack your order."}</p>
+          <p className="field-note span-2">{isPickup ? "Slots need at least 2 hours to pack your order." : "We deliver across Lagos (including Ikorodu) and selected Ogun campus areas. Slots need at least 2 hours to pack your order."}</p>
         </fieldset>
         {pre && (
           <p className="field-note">

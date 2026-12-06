@@ -16,14 +16,14 @@
   .site-root .player-collapse svg { width: 18px; height: 18px; }
 
   /* Mini state: one slim row, with a thin progress line along the top */
-  .site-root .mini-player.is-compact { grid-template-rows: auto; gap: 0 8px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
-  .site-root .mini-player.is-compact .player-progress,
-  .site-root .mini-player.is-compact .player-preview,
-  .site-root .mini-player.is-compact .player-controls .player-icon-button[aria-label="Previous track"] { display: none; }
-  .site-root .mini-player.is-compact .player-icon-button { width: 38px; height: 38px; }
-  .site-root .mini-player.is-compact .player-play-button { width: 42px; height: 42px; }
-  .site-root .mini-player.is-compact .player-cover { flex-basis: 38px; width: 38px; height: 38px; }
-  .site-root .mini-player.is-compact .player-sliver { display: block; position: absolute; top: 0; left: 0; height: 2px; background: #d4af37; pointer-events: none; }
+  .site-root .mini-player.is-compact:not(.is-idle) { grid-template-rows: auto; gap: 0 8px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .site-root .mini-player.is-compact:not(.is-idle) .player-progress,
+  .site-root .mini-player.is-compact:not(.is-idle) .player-preview,
+  .site-root .mini-player.is-compact:not(.is-idle) .player-controls .player-icon-button[aria-label="Previous track"] { display: none; }
+  .site-root .mini-player.is-compact:not(.is-idle) .player-icon-button { width: 38px; height: 38px; }
+  .site-root .mini-player.is-compact:not(.is-idle) .player-play-button { width: 42px; height: 42px; }
+  .site-root .mini-player.is-compact:not(.is-idle) .player-cover { flex-basis: 38px; width: 38px; height: 38px; }
+  .site-root .mini-player.is-compact:not(.is-idle) .player-sliver { display: block; position: absolute; top: 0; left: 0; height: 2px; background: #d4af37; pointer-events: none; }
 }
 
 /* On small phones the WhatsApp button is a plain round icon, so it hides as little as possible */
@@ -45,3 +45,6 @@
 .site-root .footer-group .footer-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .site-root .footer-group .footer-links a { display: inline-block; padding: 6px 0; font-size: 12px; }
 @media (max-width: 560px) { .site-root .footer-groups { grid-template-columns: minmax(0, 1fr); } }
+
+/* Nothing is playing yet: no progress bar, just the message and the Play button */
+.site-root .mini-player.is-idle .player-progress { display: none; }

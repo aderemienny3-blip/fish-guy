@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: Props) {
           {p.cartonKg && p.unit === "kg" && <CartonButton product={p} cartonKg={p.cartonKg} />}
           <WhatsAppLink text={`Hello Fish Guy, I have a question about ${p.name}.`} label="Ask about this on WhatsApp" />
           <ul className="product-facts">
-            <li>Delivered cold across Lagos (except Ikorodu) and selected Ogun campuses</li>
+            <li>Delivered cold across Lagos (including Ikorodu) and selected Ogun campuses</li>
             <li>Choose your day and time slot at checkout</li>
             <li>Prices may change with supply</li>
           </ul>

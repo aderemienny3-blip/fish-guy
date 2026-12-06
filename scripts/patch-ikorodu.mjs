@@ -1,27 +1,33 @@
-// Removes "except Ikorodu" from the site wording. Which areas you deliver to is set by the delivery zones in Admin → Delivery.
+// Removes "except Ikorodu" from every piece of site wording. Which areas you deliver to is set by the delivery zones in Admin → Delivery.
+// It searches all the app, components and lib folders, so it also finds wording you have edited yourself. Safe to re-run.
 import fs from "node:fs";
-let problems = 0;
-function patch(file, steps) {
-  if (!fs.existsSync(file)) { console.log(`SKIP ${file} (not found)`); problems++; return; }
-  const raw = fs.readFileSync(file, "utf8");
-  const crlf = raw.includes("\r\n");
-  let src = raw.replace(/\r\n/g, "\n");
-  let changed = false;
-  for (const { label, from, to } of steps) {
-    if (src.includes(to)) { console.log(`ok   ${file}: ${label} (already done)`); continue; }
-    if (!src.includes(from)) { console.log(`SKIP ${file}: ${label} (anchor not found)`); problems++; continue; }
-    src = src.split(from).join(to); changed = true; console.log(`done ${file}: ${label}`);
+import path from "node:path";
+
+const rules = [
+  [/ \(except Ikorodu\)/g, " (including Ikorodu)"],
+  [/(,?) except Ikorodu and its local council development areas/g, (_m, comma) => `${comma} including Ikorodu`],
+  [/(,?) except Ikorodu/g, (_m, comma) => `${comma} including Ikorodu`],
+];
+
+function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== ".next") walk(p, out); }
+    else if (/\.(tsx?|jsx?)$/.test(e.name)) out.push(p);
   }
-  if (changed) fs.writeFileSync(file, crlf ? src.replace(/\n/g, "\r\n") : src);
+  return out;
 }
-patch("app/(site)/category/[slug]/page.tsx", [{ label: "wording", from: "Delivered cold across Lagos, except Ikorodu.", to: "Delivered cold across Lagos, including Ikorodu." }]);
-patch("app/(site)/delivery-refunds/page.tsx", [{ label: "wording", from: "We deliver across Lagos, except Ikorodu and its local council development areas.", to: "We deliver across Lagos, including Ikorodu. Pick your area at checkout to see the delivery fee." }]);
-patch("app/(site)/festive/page.tsx", [{ label: "wording", from: "Choose delivery across Lagos (except Ikorodu) or collect from our store.", to: "Choose delivery across Lagos or collect from our store." }]);
-patch("app/(site)/shop/[productSlug]/page.tsx", [{ label: "wording", from: "Delivered cold across Lagos, except Ikorodu", to: "Delivered cold across Lagos, including Ikorodu" }]);
-patch("app/(site)/shop/page.tsx", [{ label: "wording", from: "Delivery across Lagos, except Ikorodu.", to: "Delivery across Lagos, including Ikorodu." }]);
-patch("components/shop/storefront-home.tsx", [
-  { label: "steps wording", from: "We deliver across Lagos, except Ikorodu.", to: "We deliver across Lagos, including Ikorodu." },
-  { label: "note wording", from: "Delivery across Lagos, except Ikorodu.", to: "Delivery across Lagos, including Ikorodu." },
-]);
-patch("components/shop/checkout-client.tsx", [{ label: "wording", from: "We deliver across Lagos, except Ikorodu.", to: "We deliver across Lagos, including Ikorodu." }]);
-console.log(problems ? `\n${problems} step(s) skipped. Send me the SKIP lines.` : "\nAll done.");
+
+let changedFiles = 0;
+for (const f of ["app", "components", "lib"].flatMap((d) => walk(d))) {
+  const raw = fs.readFileSync(f, "utf8");
+  if (!/except Ikorodu/i.test(raw)) continue;
+  let src = raw;
+  for (const [re, to] of rules) src = src.replace(re, to);
+  if (src !== raw) { fs.writeFileSync(f, src); changedFiles++; console.log(`done ${f}`); }
+}
+
+const left = ["app", "components", "lib"].flatMap((d) => walk(d)).filter((f) => /except Ikorodu/i.test(fs.readFileSync(f, "utf8")));
+for (const f of left) console.log(`SKIP ${f}: still says "except Ikorodu" in a form I did not expect`);
+console.log(left.length ? "\nSend me the SKIP lines." : changedFiles ? "\nAll done." : "\nAll done. (nothing left to change)");
