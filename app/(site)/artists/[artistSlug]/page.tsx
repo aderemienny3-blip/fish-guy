@@ -1,3 +1,4 @@
+import { FoodNudge } from '@/components/music/food-nudge'
 import Image from 'next/image'
 import Link from 'next/link'
 import { VerifiedBadge } from '@/components/music/verified-badge'
@@ -50,6 +51,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ artistS
           </div>
         </section>
       )}
+      <FoodNudge />
     </main>
   )
 }

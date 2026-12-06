@@ -1,3 +1,6 @@
+import { likeState } from '@/lib/music/likes'
+import { FoodNudge } from '@/components/music/food-nudge'
+import { LikeButton } from '@/components/music/like-button'
 import { coverAlt } from '@/lib/music/a11y'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -28,6 +31,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
   if (!track) notFound()
   const sale = await getSaleInfo(track.id)
   const syncOpen = Boolean((await db.track.findUnique({ where: { id: track.id }, select: { syncAvailable: true } }))?.syncAvailable)
+  const like = await likeState(track.id, await getSessionHash())
   const owned = track.isSuperfanOnly ? await boughtTrackCount(await getSessionHash(), track.artistId) : 0
   const unlocked = track.isSuperfanOnly && owned >= SUPERFAN_TRACKS
   const queue = catalog.tracks.some((item) => item.id === track.id) ? catalog.tracks : [track, ...catalog.tracks]
@@ -51,12 +55,14 @@ export default async function TrackPage({ params }: TrackPageProps) {
           <div className="track-actions">
             {(track.canPlay || unlocked) && <PlayTrackButton track={{ ...track, canPlay: true }} queue={queue} label={unlocked || (track.isFreeToStream && !track.isSuperfanOnly) ? 'Play full track' : 'Play 30-second preview'} />}
             <Link className="button button-outline" href="/library">My Library</Link>
+            <LikeButton trackId={track.id} title={track.title} initialLiked={like.liked} initialCount={like.count} />
           </div>
           {track.priceKobo > 0 && <CheckoutForm trackId={track.id} title={track.title} priceKobo={track.priceKobo} payWhatYouWant={Boolean(sale?.payWhatYouWant)} suggestedKobo={sale?.suggestedKobo ?? null} soldOut={sale?.editionLeft === 0} preOrderLabel={sale && !sale.released ? 'preorder' : ''} />}
           {!track.canPlay && <p className="library-note">Audio for this release is not available yet.</p>}
           <p className="library-note">{track.copyrightLine}</p>
           {syncOpen && <p className="library-note"><Link href={`/sync/${track.slug}`}>License this track</Link> for a video, advert or show.</p>}
           <p className="library-note"><Link href={`/report-track?track=${track.slug}`}>Report this track</Link></p>
+          <FoodNudge />
         </div>
       </section>
     </main>

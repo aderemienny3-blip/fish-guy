@@ -1,3 +1,4 @@
+import { mostLovedIds } from '@/lib/music/likes'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArtistChip } from '@/components/music/artist-chip'
@@ -38,6 +39,8 @@ export default async function SoundsPage({ searchParams }: SoundsPageProps) {
   const newReleases = data.tracks.slice(0, 12)
   const freeTracks = data.tracks.filter((t) => t.isFreeToStream && t.canPlay).slice(0, 12)
   const topSellers = bySales(data.tracks, sales)
+  const lovedIds = filtered ? [] : await mostLovedIds(12)
+  const loved = lovedIds.map((id) => data.allTracks.find((t) => t.id === id)).filter((t): t is NonNullable<typeof t> => Boolean(t && t.canPlay)).slice(0, 12)
   const artists = filtered ? [] : artistsFrom(data.allTracks).slice(0, 14)
   const byGenre = filtered ? [] : genreShelves(data.allTracks, GENRES)
   const picks = filtered ? [] : quickPicksFrom({ playlists, trending: data.trending, newest: data.tracks.filter((t) => t.canPlay) })
@@ -82,6 +85,12 @@ export default async function SoundsPage({ searchParams }: SoundsPageProps) {
       {data.trending.length > 0 && (
         <Shelf eyebrow="HEARD AROUND TOWN" title="Trending now" note="Last 30 days · real plays">
           {data.trending.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={data.trending} showPlays /></ShelfItem>)}
+        </Shelf>
+      )}
+
+      {loved.length > 0 && (
+        <Shelf eyebrow="LISTENERS' PICKS" title="Most loved" note="Liked by listeners">
+          {loved.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={loved} /></ShelfItem>)}
         </Shelf>
       )}
 

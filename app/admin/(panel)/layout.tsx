@@ -44,6 +44,8 @@ const NAV: { href: string; label: string; roles: AdminRole[]; exact?: boolean }[
   { href: "/admin/sync", label: "Licensing requests", roles: MGR },
   { href: "/admin/music/reports", label: "Copyright reports", roles: MGR },
   { href: "/admin/music/announcements", label: "Fan announcements", roles: MGR },
+  { href: "/admin/music/announce", label: "Announce a track", roles: MGR },
+  { href: "/admin/music/rewards", label: "Artist rewards", roles: MGR },
   { href: "/admin/music/downloads", label: "Music downloads", roles: MGR },
   { href: "/admin/music/labels", label: "Label accounts", roles: MGR },
   { href: "/admin/music/payouts", label: "Payouts and splits", roles: MGR },

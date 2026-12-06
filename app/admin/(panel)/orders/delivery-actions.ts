@@ -1,5 +1,6 @@
 "use server";
 
+import { grantArtistReward } from "@/lib/artist-reward";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { MANAGERS, requireAdmin } from "@/lib/admin/auth";
@@ -58,6 +59,7 @@ export async function confirmDelivery(fd: FormData) {
   if (r.count > 0) {
     await notifyOrderStatus(order, "DELIVERED");
     await grantReferralReward(order.id);
+    await grantArtistReward(order.id);
     await audit(admin, "Marked delivered", reference, `${coldChainOk ? "cold chain ok" : "cold chain NOT confirmed"}${photoPath ? ", photo" : ""}${note ? `, ${note}` : ""}`);
   }
   redirect(back);

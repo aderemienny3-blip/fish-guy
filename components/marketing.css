@@ -1,0 +1,12 @@
+.site-root .share-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.site-root .share-row a,.site-root .share-row button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(245,241,230,.25);background:transparent;color:#F5F1E6;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.site-root .share-row a:hover,.site-root .share-row button:hover{border-color:#D4AF37;color:#D4AF37}
+.site-root .share-row .is-primary{background:#D4AF37;border-color:#D4AF37;color:#0A0A0A;font-weight:700}
+.site-root .share-row .is-primary:hover{color:#0A0A0A;background:#F5C84C}
+.site-root .share-caption{width:100%;min-height:96px;background:#0A0A0A;color:#F5F1E6;border:1px solid rgba(245,241,230,.2);border-radius:10px;padding:10px;font:inherit}
+.site-root .share-url{word-break:break-all}
+.site-root .like-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(245,241,230,.25);background:transparent;color:#F5F1E6;font:inherit;cursor:pointer}
+.site-root .like-btn[aria-pressed="true"]{border-color:#D4AF37;color:#D4AF37}
+.site-root .like-btn:disabled{opacity:.6}
+.site-root .food-nudge{margin:22px 0;padding:16px 18px;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(212,175,55,.06)}
+.site-root .food-nudge p{margin:0 0 10px}

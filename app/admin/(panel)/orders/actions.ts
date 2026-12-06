@@ -1,5 +1,6 @@
 "use server";
 
+import { grantArtistReward } from "@/lib/artist-reward";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { MANAGERS, requireAdmin } from "@/lib/admin/auth";
@@ -26,6 +27,7 @@ export async function advanceOrder(fd: FormData) {
     await notifyOrderStatus(order, to);
     await audit(admin, `Moved to ${to}`, reference);
     if (to === "DELIVERED") await grantReferralReward(order.id);
+    if (to === "DELIVERED") await grantArtistReward(order.id);
   }
   redirect(back);
 }

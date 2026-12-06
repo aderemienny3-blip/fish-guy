@@ -156,6 +156,7 @@ model Order {
   giftName               String?
   studentVerificationId  String?
   studentVerification    StudentVerification? @relation(fields: [studentVerificationId], references: [id])
+  reviewRequestedAt      DateTime?
 }
 
 model OrderItem {
@@ -253,6 +254,7 @@ model StoreSettings {
   heroCaption            String?
   heroAlt                String?
   musicEnabled           Boolean  @default(true)
+  artistRewardKobo       Int      @default(0) // 0 = artist rewards off
 }
 // ---- FISH GUY FESTIVE CARTON DEALS ----
 
@@ -320,6 +322,7 @@ model Artist {
   splits        TrackSplit[]
   earnings      Earning[]
   payouts       Payout[]
+  rewards       ArtistReward[]
 }
 
 model Track {
@@ -364,6 +367,8 @@ model Track {
   @@index([isPublished, releasedAt])
   @@index([artistId])
   playlistTracks  PlaylistTrack[]
+  announcedAt     DateTime?
+  likes           TrackLike[]
 }
 
 model MusicPlay {
@@ -1036,4 +1041,27 @@ model PlaylistTrack {
 
   @@unique([playlistId, trackId])
   @@index([playlistId, position])
+}
+
+model ArtistReward {
+  id         String    @id @default(cuid())
+  artistId   String
+  orderId    String    @unique
+  amountKobo Int
+  paidAt     DateTime?
+  createdAt  DateTime  @default(now())
+  artist     Artist    @relation(fields: [artistId], references: [id], onDelete: Restrict)
+
+  @@index([artistId, paidAt])
+}
+
+model TrackLike {
+  id          String   @id @default(cuid())
+  trackId     String
+  sessionHash String
+  createdAt   DateTime @default(now())
+  track       Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([trackId, sessionHash])
+  @@index([trackId])
 }
