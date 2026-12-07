@@ -1,3 +1,4 @@
+import { ProblemWindow } from "@/components/legal/problem-window";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -41,6 +42,7 @@ export default async function OrderPage({ params }: { params: Promise<{ referenc
       {PAID_STATES.has(order.status) && <PurchaseEvent reference={order.reference} valueKobo={order.totalKobo} items={order.items.map((i) => ({ id: i.productId, quantity: i.quantity, priceKobo: i.unitPriceKobo }))} />}
       <p className="eyebrow">ORDER {order.reference}</p>
       <h1>{LABEL[order.status] ?? order.status}</h1>
+      {PAID_STATES.has(order.status) && <ProblemWindow className="utility-intro" />}
 
       {order.status === "PENDING_PAYMENT" && (
         <PaymentCountdown expiresAt={order.expiresAt ? order.expiresAt.toISOString() : null} payUrl={order.payments[0]?.checkoutUrl ?? null} />

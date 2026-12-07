@@ -82,7 +82,7 @@ export default async function SoundsPage({ searchParams }: SoundsPageProps) {
         </Shelf>
       )}
 
-      {data.trending.length > 0 && (
+      {data.trending.length >= 5 && (
         <Shelf eyebrow="HEARD AROUND TOWN" title="Trending now" note="Last 30 days · real plays">
           {data.trending.map((t) => <ShelfItem key={t.id}><TrackCard track={t} queue={data.trending} showPlays /></ShelfItem>)}
         </Shelf>
@@ -94,7 +94,7 @@ export default async function SoundsPage({ searchParams }: SoundsPageProps) {
         </Shelf>
       )}
 
-      {chart.length > 0 && (
+      {chart.length >= 5 && (
         <section className="section-block" id="fish-guy-top-10" aria-labelledby="top-ten-title">
           <div className="section-heading">
             <div><p className="eyebrow">THE CHART</p><h2 id="top-ten-title">Fish Guy Top 10</h2></div>

@@ -6,7 +6,7 @@ import { slugifyCategory } from "@/lib/shop/format";
 
 export const dynamic = "force-dynamic";
 
-const PAGES = ["", "/shop", "/business", "/bulk", "/sounds", "/delivery-refunds", "/contact", "/student", "/advertise", "/terms", "/privacy"];
+const PAGES = ["", "/shop", "/business", "/bulk", "/sounds", "/delivery-refunds", "/faq", "/contact", "/student", "/advertise", "/terms", "/privacy"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();

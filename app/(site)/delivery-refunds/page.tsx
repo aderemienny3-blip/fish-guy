@@ -2,7 +2,11 @@ import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/legal-page";
 import { BUSINESS } from "@/lib/business";
 
-export const metadata = { title: "Delivery, cold chain and refunds | Fish Guy" };
+export const metadata = {
+  title: "Delivery, cold chain and refunds | Fish Guy",
+  description: "Where and when Fish Guy delivers, how frozen food stays cold, and how refunds work if something is wrong.",
+  openGraph: { title: "Delivery, cold chain and refunds | Fish Guy", description: "Where and when Fish Guy delivers, how frozen food stays cold, and how refunds work." },
+};
 
 export default function DeliveryRefunds() {
   const h = BUSINESS.reportWindowHours;

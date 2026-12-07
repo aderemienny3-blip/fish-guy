@@ -5,7 +5,7 @@ import { getSiteFlags } from "@/lib/site-flags";
 import { fmt12 } from "@/lib/admin/format";
 import { formatNaira } from "@/lib/money";
 
-export const metadata = { title: "Contact | Fish Guy" };
+export const metadata = { title: "Contact | Fish Guy", description: "Contact Fish Guy about an order, delivery in Lagos, or bulk and business orders." };
 
 export const dynamic = "force-dynamic";
 

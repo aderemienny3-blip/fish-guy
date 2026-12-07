@@ -1,3 +1,5 @@
+import '@/components/shop/shop-extras.css'
+import { FooterContact } from '@/components/legal/footer-contact'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Disc3 } from 'lucide-react'
@@ -15,8 +17,7 @@ export async function SiteHeader() {
         <span className="brand-wordmark"><strong>FISH GUY</strong></span>
       </Link>
       <nav className="main-nav" aria-label="Main navigation">
-        <Link href="/" className="nav-link">Shop</Link>
-        <Link href="/shop?category=fish" className="nav-link">Frozen Fish</Link>
+        <Link href="/shop" className="nav-link">Shop</Link>
         <Link href="/orders" className="nav-link">Orders</Link>
         <Link href="/account" className="nav-link">Account</Link>
         {music && <Link href="/sounds" className="nav-link">Sounds</Link>}
@@ -36,6 +37,7 @@ export async function SiteFooter() {
     <footer className="site-footer">
       <Link href="/" className="footer-brand">FISH GUY</Link>
       <p>{music ? "Frozen food for Lagos. Independent sounds for the kitchen." : "Frozen food for Lagos."}</p>
+      <FooterContact />
       <div className="footer-groups">
         <div className="footer-group">
           <h2 className="footer-heading">Shop &amp; help</h2>
@@ -46,6 +48,7 @@ export async function SiteFooter() {
             <Link href="/business">Order for your business</Link>
             <Link href="/bulk">Bulk and event orders</Link>
             <Link href="/delivery-refunds">Delivery &amp; refunds</Link>
+            <Link href="/faq">Questions</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>

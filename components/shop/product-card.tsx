@@ -1,3 +1,4 @@
+import "@/components/shop/shop-extras.css";
 import Image from "next/image";
 import Link from "next/link";
 import { Fish } from "lucide-react";
@@ -34,6 +35,7 @@ export function ProductCard({ product }: { product: ShopProduct }) {
         {product.category && <p className="product-category">{product.category}</p>}
         {product.sponsor && <SponsorTag ad={product.sponsor} />}
         <Link href={`/shop/${product.slug}`} className="product-name">{product.name}</Link>
+        {(product.sizeGuide || product.description) && <p className="product-blurb">{(product.sizeGuide || product.description || "").slice(0, 140)}</p>}
         <p className="product-price">{naira(product.priceKobo)} <span>/ {product.unit}</span></p>
         {low && <p className={`product-stock ${product.stockQty <= 0 ? "is-out" : ""}`}>{low}</p>}
         <AddToCart product={product} />
