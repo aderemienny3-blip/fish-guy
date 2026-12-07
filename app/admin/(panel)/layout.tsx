@@ -11,6 +11,7 @@ const MGR: AdminRole[] = ["OWNER", "MANAGER"];
 
 const NAV: { href: string; label: string; roles: AdminRole[]; exact?: boolean }[] = [
   { href: "/admin", label: "Overview", roles: MGR, exact: true },
+  { href: "/admin/launch", label: "Launch check", roles: MGR },
   { href: "/admin/orders", label: "Orders", roles: ALL, exact: true },
   { href: "/admin/orders/manifest", label: "Delivery manifest", roles: ALL },
   { href: "/admin/security", label: "Two-step sign-in", roles: ALL },

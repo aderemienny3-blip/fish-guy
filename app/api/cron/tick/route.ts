@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import { runReviewRequests } from "@/lib/review-requests";
 import { NextResponse } from "next/server";
 import { GET as expireOrders } from "../expire-orders/route";
@@ -11,6 +12,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const out: Record<string, unknown> = {};
+  try { await db.storeSettings.upsert({ where: { id: 1 }, update: { lastCronAt: new Date() }, create: { id: 1, lastCronAt: new Date() } }); } catch (e) { out.heartbeat = { error: String(e) }; }
   try { out.expire = await (await expireOrders(req)).json(); } catch (e) { out.expire = { error: String(e) }; }
   try { out.unpaid = await runUnpaidReminders(); } catch (e) { out.unpaid = { error: String(e) }; }
   try { out.reorder = await runReorderReminders(); } catch (e) { out.reorder = { error: String(e) }; }

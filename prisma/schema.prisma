@@ -255,6 +255,7 @@ model StoreSettings {
   heroAlt                String?
   musicEnabled           Boolean  @default(true)
   artistRewardKobo       Int      @default(0) // 0 = artist rewards off
+  lastCronAt             DateTime? // when the 5-minute scheduler last called the site
 }
 // ---- FISH GUY FESTIVE CARTON DEALS ----
 
