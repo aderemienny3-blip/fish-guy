@@ -359,6 +359,12 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
     trackListen(audio.currentTime)
     if (Number.isFinite(audio.duration)) setDuration(audio.duration)
     if (audio.currentTime >= 30) recordCurrentPlay()
+    // Previews fade out over their last two seconds so they end on purpose, not mid-beat.
+    if (Number.isFinite(audio.duration)) {
+      const left = audio.duration - audio.currentTime
+      const v = isPreview && left < 2 ? Math.max(0, (left / 2) * volume) : volume
+      if (Math.abs(audio.volume - v) > 0.02) audio.volume = v
+    }
   }
 
   const onEnded = () => {
@@ -366,6 +372,7 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
     flushListenRef.current(true)
     if (repeatOne && audioRef.current) { listenRef.current = null; audioRef.current.currentTime = 0; void audioRef.current.play().catch(() => setIsPlaying(false)); return }
     if ((audioRef.current?.currentTime ?? 0) >= 30) recordCurrentPlay()
+    if (isPreview && currentRef.current) say(`That was a preview of ${currentRef.current.title}. Open its page to get the full track.`)
     const next = pick(1)
     if (next) { playTrack(next, queue); return }
     setIsPlaying(false)

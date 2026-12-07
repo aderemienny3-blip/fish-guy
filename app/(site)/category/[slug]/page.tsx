@@ -31,7 +31,7 @@ export default async function CategoryPage({ params }: Props) {
       <nav className="breadcrumb" aria-label="Breadcrumb"><Link href="/shop">Shop</Link><span aria-hidden="true">/</span><span>{c.label}</span></nav>
       <p className="eyebrow">FISH GUY · FROZEN FOOD, LAGOS</p>
       <div className="shop-listing-heading">
-        <div><h1>Frozen {c.label.toLowerCase()} in Lagos</h1><p>Delivered cold across Lagos, including Ikorodu. Choose your day and time slot at checkout.</p></div>
+        <div><h1>Frozen {c.label.toLowerCase()} in Lagos</h1><p>Delivered cold across Lagos. Choose your day and time slot at checkout.</p></div>
       </div>
       <nav className="shop-filter-list" aria-label="Product categories">
         <Link href="/shop">All products</Link>

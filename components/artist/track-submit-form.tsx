@@ -47,6 +47,13 @@ export function TrackSubmitForm({ artists, genres }: { artists: { id: string; na
     const cover = fd.get("cover") as File;
     if (!mp3?.size) return setMsg("Choose the full MP3 first.");
     if (fd.get("isFreeToStream") !== "on" && !preview?.size) return setMsg("Add a 30-second preview, or tick 'Free to stream'.");
+    if (preview?.size) {
+      try {
+        const ps = await readDuration(preview);
+        if (ps > 45) return setMsg(`Your preview is ${Math.round(ps)} seconds long. Cut it to about 30 seconds, from the best part of the song, so the full track is not given away.`);
+        if (ps < 10) return setMsg(`Your preview is only ${Math.round(ps)} seconds long. Use about 30 seconds so listeners hear enough to want the full track.`);
+      } catch { /* the upload step reports unreadable files */ }
+    }
     setBusy(true);
     try {
       if (!manualSeconds) {
@@ -104,6 +111,7 @@ export function TrackSubmitForm({ artists, genres }: { artists: { id: string; na
       <label className="account-note"><input type="checkbox" name="isFreeToStream" /> Free to stream: the full track plays for everyone, no price needed.</label>
       <label>Full MP3 (best: 320 kbps)<input name="mp3" type="file" accept="audio/mpeg,.mp3" required /></label>
       <label>30-second preview MP3 (needed unless free to stream)<input name="preview" type="file" accept="audio/mpeg,.mp3" /></label>
+      <small className="account-note">Pick the best 30 seconds, usually the first chorus, not the intro. Add a short fade-out at the end. Listeners decide to buy from this clip.</small>
       <label>WAV for buyers (optional)<input name="wav" type="file" accept="audio/wav,.wav" /></label>
       <label>Cover art (optional, JPG, PNG or WebP)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label>
       {manualSeconds && <label>Track length in seconds<input name="durationSeconds" inputMode="numeric" required /></label>}

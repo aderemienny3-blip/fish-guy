@@ -158,7 +158,7 @@ export default function TrackUploadForm({ artists, genres }: { artists: { id: st
         <input name="mp3" type="file" accept="audio/mpeg,.mp3" className={input} required onChange={(e) => checkQuality(e.target.files?.[0], "full")} />
       </div>
       <div>
-        <label className={label}>30-second preview MP3 (required unless free to stream)</label>
+        <label className={label}>30-second preview MP3 (required unless free to stream). Use the best 30 seconds, usually the first chorus, with a short fade-out</label>
         <input name="preview" type="file" accept="audio/mpeg,.mp3" className={input} onChange={(e) => checkQuality(e.target.files?.[0], "preview")} />
       </div>
       <div><label className={label}>WAV, studio quality, for buyers (optional)</label><input name="wav" type="file" accept="audio/wav,.wav" className={input} /></div>
