@@ -30,6 +30,7 @@ import "./track.css";
 import "./messages.css";
 import "./player-layout.css";
 import "./nav.css";
+import "./discovery.css";
 import { SourceCapture } from "@/components/track/source-capture";
 import { MetaPixel } from "@/components/track/meta-pixel";
 import { ConsentBanner } from "@/components/track/consent-banner";
@@ -42,7 +43,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   openGraph: { siteName: "Fish Guy", type: "website", locale: "en_NG", title: "Fish Guy | Frozen Food Delivery in Lagos", description: "Frozen fish, turkey and chicken delivered across Lagos.", images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Fish Guy: frozen food delivered across Lagos" }] },
   twitter: { card: "summary_large_image", images: ["/og-image.png"] },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
   appleWebApp: { capable: true, title: "Fish Guy", statusBarStyle: "black-translucent" },
 };
 

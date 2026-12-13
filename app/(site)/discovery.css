@@ -1,0 +1,123 @@
+/* Phase 2: logo, discovery pages (shop, category, home).
+   Loaded after nav.css. Uses the tokens from tokens.css.
+   Text on these pages is raised to a readable size: nothing a customer has to read is smaller than 12px,
+   and body copy is 14 to 16px. */
+
+/* ───── Header: fully opaque so nothing shows through it while scrolling ───── */
+.site-root .hdr { background: var(--ink); }
+
+/* ───── Logo ───── */
+.site-root .hdr-brand { padding: 0; }
+.site-root .hdr-brand img { display: block; width: auto; height: 34px; }
+@media (min-width: 1180px) { .site-root .hdr-brand img { height: 40px; } }
+@media (max-width: 380px) { .site-root .hdr-brand img { height: 30px; } }
+.site-root .mnav-brand { display: inline-flex; align-items: center; min-height: var(--tap); }
+.site-root .mnav-brand img { display: block; width: auto; height: 30px; }
+.site-root .footer-brand { display: block; flex: 0 0 auto; line-height: 0; }
+.site-root .footer-brand img { display: block; width: 88px; height: auto; }
+
+/* ───── Listing pages: headings, breadcrumb, filter chips ───── */
+.site-root .shop-listing-heading p, .site-root .utility-intro { font-size: 15px; line-height: 1.6; }
+.site-root .shop-listing-heading .text-link, .site-root .shop-section-heading .text-link { font-size: 14px; }
+.site-root .breadcrumb { font-size: 14px; color: var(--muted); }
+.site-root .breadcrumb a { color: var(--text-soft); }
+.site-root .breadcrumb [aria-current="page"] { color: var(--paper); }
+.site-root .shop-filter-list { gap: var(--space-2); padding-bottom: var(--space-3); }
+.site-root .shop-filter-list a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  font-size: 14px; color: var(--text-soft); border-radius: var(--radius-sm);
+}
+.site-root .shop-filter-list .filter-count { color: var(--muted); font-size: 12px; }
+
+/* ───── Sort and in-stock controls ───── */
+.site-root .shop-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-5); }
+.site-root .shop-count { margin: 0 auto 0 0; color: var(--text-soft); font-size: 14px; }
+.site-root .shop-control { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--text-soft); font-size: 14px; }
+.site-root .shop-control select {
+  height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px; /* 16px stops iPhones zooming in */
+}
+.site-root .shop-check { cursor: pointer; }
+.site-root .shop-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--gold); }
+@media (max-width: 680px) {
+  /* Phone: "4 products" and "In stock only" share the first row, Sort by gets the full second row */
+  .site-root .shop-count { order: 1; flex: 1 1 0; }
+  .site-root .shop-check { order: 2; flex: 0 0 auto; }
+  .site-root .shop-control:not(.shop-check) { order: 3; flex: 1 0 100%; }
+  .site-root .shop-control select { flex: 1; min-width: 0; }
+}
+
+/* ───── Product cards ───── */
+.site-root .product-card .product-card-body { gap: var(--space-2); padding: var(--space-4); }
+.site-root .product-card .product-category { font-size: 11px; }
+.site-root .product-card .product-name { font-size: 16px; line-height: 1.3; }
+.site-root .product-card .product-size { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.4; }
+.site-root .product-card .product-size span { margin-right: 4px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.site-root .product-card .product-blurb { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.45; }
+.site-root .product-card .product-price { font-size: 22px; }
+.site-root .product-card .product-price span { color: var(--muted); font-size: 13px; }
+.site-root .product-card .product-carton { margin: 0; color: var(--text-soft); font-size: 13px; }
+.site-root .product-card .product-stock { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.site-root .product-card .product-stock::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.site-root .product-card .product-stock.is-in { color: var(--text-soft); }
+.site-root .product-card .product-stock.is-in::before { background: var(--gold); }
+.site-root .product-card.is-sold-out .product-image, .site-root .product-card.is-sold-out .product-name { opacity: .6; }
+.site-root .product-image-empty small { font-size: 11px; }
+.site-root .product-card .add-to-cart .button { min-height: var(--tap); font-size: 13px; }
+
+/* ───── Home: category tiles with real photos and counts ───── */
+.site-root .category-card { gap: var(--space-3); }
+.site-root .category-photo { position: relative; flex: 0 0 56px; width: 56px; height: 56px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+.site-root .category-photo img { object-fit: cover; }
+.site-root .category-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.site-root .category-name { color: var(--paper); font-size: 17px; font-weight: 600; line-height: 1.2; }
+.site-root .category-count { color: var(--muted); font-size: 13px; }
+@media (max-width: 680px) {
+  .site-root .category-card { padding: var(--space-3); min-height: 72px; }
+  .site-root .category-card .category-arrow { display: none; }
+  .site-root .category-photo { flex-basis: 48px; width: 48px; height: 48px; }
+  .site-root .category-name { font-size: 15px; }
+  .site-root .shop-section-heading .eyebrow { font-size: 11px; }
+}
+.site-root .shop-section-heading .eyebrow, .site-root .eyebrow { font-size: max(11px, .7rem); }
+.site-root .delivery-step p { max-width: 260px; font-size: 14px; line-height: 1.55; }
+@media (max-width: 680px) { .site-root .delivery-step p { font-size: 13px; } }
+
+/* ───── Home: reviews ───── */
+.site-root .reviews-home-score { margin: 0; color: var(--text-soft); font-size: 14px; }
+.site-root .reviews-home-score strong { color: var(--gold); font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.site-root .reviews-home-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.site-root .reviews-home-list li { display: flex; }
+.site-root .reviews-home-list figure { margin: 0; flex: 1; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--line); background: var(--surface); }
+.site-root .reviews-home-stars { margin: 0; color: var(--gold); font-size: 16px; letter-spacing: .12em; }
+.site-root .reviews-home-list blockquote { margin: 0; }
+.site-root .reviews-home-list blockquote p {
+  margin: 0; color: var(--paper); font-size: 16px; line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.site-root .reviews-home-list figcaption { margin-top: auto; display: grid; gap: 2px; color: var(--text-soft); font-size: 13px; }
+.site-root .reviews-home-list figcaption strong { color: var(--paper); font-weight: 600; }
+.site-root .reviews-home-list figcaption a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .site-root .reviews-home-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .site-root .reviews-home-list { grid-template-columns: minmax(0, 1fr); } .site-root .reviews-home-list figure { padding: var(--space-4); } }
+
+/* ───── Home: business band ───── */
+.site-root .business-band {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+  margin-top: clamp(38px, 6vw, 72px); padding: var(--space-6); border: 1px solid var(--line-strong); background: var(--surface);
+}
+.site-root .business-band h2 { margin: 0 0 var(--space-2); font-size: clamp(26px, 3vw, 34px); font-weight: 400; color: var(--paper); }
+.site-root .business-band p:not(.eyebrow) { max-width: 520px; margin: 0; color: var(--text-soft); font-size: 15px; line-height: 1.6; }
+.site-root .business-band .eyebrow { margin-bottom: var(--space-2); }
+.site-root .business-band-links { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: var(--space-3); }
+.site-root .business-band-links .button { min-height: var(--tap); font-size: 13px; }
+@media (max-width: 760px) {
+  .site-root .business-band { flex-direction: column; align-items: stretch; padding: var(--space-5) var(--space-4); }
+  .site-root .business-band-links .button { flex: 1 1 140px; }
+}
+
+/* ───── Footer: readable sizes ───── */
+.site-root .site-footer p, .site-root .footer-links a { font-size: 14px; line-height: 1.5; }
+.site-root .footer-heading { font-size: 12px; }
+.site-root .footer-links { gap: var(--space-2) var(--space-4); }
+.site-root .footer-links a { display: inline-flex; align-items: center; min-height: 32px; }

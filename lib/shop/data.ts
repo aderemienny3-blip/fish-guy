@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { slugifyCategory } from "./format";
 import { liveCampaigns, type AdView } from "@/lib/ads/data";
 import { matchesQuery, normalizeQuery } from "./search";
+import { sortProducts, type SortKey } from "./sort";
 
 export type ShopProduct = {
   id: string;
@@ -54,7 +55,9 @@ async function topProductIds(): Promise<Set<string>> {
   return new Set(rows.filter((r) => (r._sum.quantity ?? 0) > 0).map((r) => r.productId));
 }
 
-export async function getShopData(categorySlug?: string, query?: string) {
+export type ShopCategory = { label: string; slug: string; count: number; imageUrl: string | null };
+
+export async function getShopData(categorySlug?: string, query?: string, options: { sort?: SortKey; inStock?: boolean } = {}) {
   const [rows, top, stickers] = await Promise.all([
     db.product.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     topProductIds(),
@@ -62,17 +65,21 @@ export async function getShopData(categorySlug?: string, query?: string) {
   ]);
   const all = rows.filter((p) => !p.isAddOn).map((p) => toView(p, top, stickers));
   const addOns = rows.filter((p) => p.isAddOn).map((p) => toView(p, top));
-  const categories: { label: string; slug: string; count: number }[] = [];
+  const categories: ShopCategory[] = [];
   for (const p of all) {
     if (!p.category || !p.categorySlug) continue;
     const found = categories.find((c) => c.slug === p.categorySlug);
-    if (found) found.count++;
-    else categories.push({ label: p.category, slug: p.categorySlug, count: 1 });
+    if (found) {
+      found.count++;
+      if (!found.imageUrl) found.imageUrl = p.imageUrl; // the first real product photo in the category
+    } else categories.push({ label: p.category, slug: p.categorySlug, count: 1, imageUrl: p.imageUrl });
   }
   const q = normalizeQuery(query);
   const byCategory = categorySlug ? all.filter((p) => p.categorySlug === categorySlug) : all;
-  const products = q ? byCategory.filter((p) => matchesQuery(p, q)) : byCategory;
-  return { products, categories, hasAny: all.length > 0, addOns };
+  const matched = q ? byCategory.filter((p) => matchesQuery(p, q)) : byCategory;
+  const available = options.inStock ? matched.filter((p) => p.stockQty > 0) : matched;
+  const products = sortProducts(available, options.sort ?? "category");
+  return { products, categories, hasAny: all.length > 0, addOns, totalBeforeFilters: matched.length };
 }
 
 export async function getProductBySlug(slug: string) {

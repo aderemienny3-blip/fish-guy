@@ -1,9 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Beef, Clock3, CookingPot, Drumstick, Fish, MapPin, Package, Shell } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { MusicTrack } from "@/lib/music/data";
-import type { ShopProduct } from "@/lib/shop/data";
+import type { ShopCategory, ShopProduct } from "@/lib/shop/data";
+import type { HomeReview } from "@/lib/reviews";
+import { HomeReviews } from "@/components/shop/home-reviews";
 import { FreeStreamStrip } from "@/components/shop/free-stream-strip";
 import { ShopEmptyState } from "@/components/shop/shop-empty-state";
 import { PlayMusicButton } from "@/components/music/play-music-button";
@@ -37,15 +40,17 @@ export function StorefrontHome({
   heroAd = null,
   studentPercent = 0,
   bundles = null,
+  reviews = { count: 0, avg: 0, reviews: [] },
 }: {
   products: ShopProduct[];
-  categories: { label: string; slug: string; count: number }[];
+  categories: ShopCategory[];
   freeTracks: MusicTrack[];
   sponsored?: AdView | null;
   hero?: Hero;
   heroAd?: AdView | null;
   studentPercent?: number;
   bundles?: ReactNode;
+  reviews?: { count: number; avg: number; reviews: HomeReview[] };
 }) {
   return (
     <main className="page-width shop-home">
@@ -82,12 +87,19 @@ export function StorefrontHome({
             <Link href="/shop" className="text-link">Browse all <ArrowRight aria-hidden="true" /></Link>
           </div>
           <div className="category-grid">
-            {categories.map(({ label, slug }) => {
+            {categories.map(({ label, slug, count, imageUrl }) => {
               const Icon = iconFor(label);
               return (
-                <Link className="category-card" href={`/shop?category=${slug}`} key={slug}>
-                  <span className="category-icon"><Icon aria-hidden="true" /></span>
-                  <span>{label}</span>
+                <Link className="category-card" href={`/category/${slug}`} key={slug}>
+                  {imageUrl ? (
+                    <span className="category-photo"><Image src={imageUrl} alt="" fill sizes="64px" unoptimized /></span>
+                  ) : (
+                    <span className="category-icon"><Icon aria-hidden="true" /></span>
+                  )}
+                  <span className="category-text">
+                    <span className="category-name">{label}</span>
+                    <span className="category-count">{count} {count === 1 ? "product" : "products"}</span>
+                  </span>
                   <ArrowRight className="category-arrow" aria-hidden="true" />
                 </Link>
               );
@@ -124,6 +136,20 @@ export function StorefrontHome({
             </li>
           ))}
         </ol>
+      </section>
+
+      <HomeReviews count={reviews.count} avg={reviews.avg} reviews={reviews.reviews} />
+
+      <section className="shop-section business-band" aria-labelledby="business-title">
+        <div>
+          <p className="eyebrow">FOR RESTAURANTS, HOTELS AND SHOPS</p>
+          <h2 id="business-title">Buying for a business?</h2>
+          <p>Keep a list of your regular items and reorder in a few taps, or send a request for large and event orders.</p>
+        </div>
+        <div className="business-band-links">
+          <Link href="/business" className="button button-outline">Business &amp; Wholesale</Link>
+          <Link href="/bulk" className="button button-outline">Bulk orders</Link>
+        </div>
       </section>
 
       {freeTracks.length > 0 && <FreeStreamStrip tracks={freeTracks} />}

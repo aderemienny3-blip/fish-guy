@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useId, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ChevronDown, House, Menu, Music2, Search, ShoppingBag, Store, User, X } from 'lucide-react'
@@ -138,10 +139,12 @@ function MenuDialog({ open, onClose, music, categories, hours }: { open: boolean
   )
 
   return (
-    <dialog ref={ref} className="mnav" aria-labelledby="mnav-title" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <dialog ref={ref} className="mnav" aria-label="Menu" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="mnav-panel">
         <div className="mnav-top">
-          <span id="mnav-title" className="mnav-title">Menu</span>
+          <Link href="/" className="mnav-brand" aria-label="Fish Guy home" onClick={onClose}>
+            <Image src="/brand/fish-guy-horizontal.svg" alt="" width={110} height={30} unoptimized />
+          </Link>
           <button type="button" className="hdr-icon" aria-label="Close menu" onClick={onClose}><X aria-hidden="true" /></button>
         </div>
 
@@ -232,7 +235,9 @@ export function SiteHeaderBar({ music, categories, hours }: HeaderProps) {
           <Menu aria-hidden="true" />
         </button>
 
-        <Link href="/" className="hdr-brand" aria-label="Fish Guy home">FISH GUY</Link>
+        <Link href="/" className="hdr-brand" aria-label="Fish Guy home">
+          <Image src="/brand/fish-guy-horizontal.svg" alt="" width={125} height={34} priority unoptimized />
+        </Link>
 
         <nav className="hdr-nav" aria-label="Main">
           <Link href="/shop" className="hdr-link" aria-current={pathname === '/shop' ? 'page' : undefined}>Shop</Link>

@@ -25,7 +25,9 @@ export async function SiteFooter() {
   const music = flags.music
   return (
     <footer className="site-footer">
-      <Link href="/" className="footer-brand">FISH GUY</Link>
+      <Link href="/" className="footer-brand" aria-label="Fish Guy home">
+        <Image src="/brand/fish-guy-logo.svg" alt="" width={96} height={100} unoptimized />
+      </Link>
       <p>{music ? "Frozen food for Lagos. Independent sounds for the kitchen." : "Frozen food for Lagos."}</p>
       <p className="footer-hours">Open {fmt12(flags.openMinute)} – {fmt12(flags.closeMinute)}</p>
       <FooterContact />

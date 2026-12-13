@@ -7,6 +7,7 @@ import { naira } from "@/lib/shop/format";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { SponsorTag } from "@/components/ads/sponsor-tag";
 
+/** Low-stock wording uses the real count. Plenty of stock is shown as plain "In stock". */
 export function stockLabel(p: Pick<ShopProduct, "stockQty" | "unit">) {
   if (p.stockQty <= 0) return "Sold out";
   if (p.stockQty <= 10) return `Only ${p.stockQty} ${p.unit} left`;
@@ -25,8 +26,10 @@ export function ProductImage({ src, alt }: { src: string | null; alt: string }) 
 
 export function ProductCard({ product }: { product: ShopProduct }) {
   const low = stockLabel(product);
+  const soldOut = product.stockQty <= 0;
+  const cartons = product.cartonKg && product.unit === "kg" && product.stockQty >= product.cartonKg ? product.cartonKg : null;
   return (
-    <article className="product-card">
+    <article className={`product-card ${soldOut ? "is-sold-out" : ""}`}>
       <Link href={`/shop/${product.slug}`} className="product-card-media" aria-label={`View ${product.name}`}>
         <ProductImage src={product.imageUrl} alt={product.name} />
         {product.mostOrdered && <span className="sticker sticker-earned">Most ordered</span>}
@@ -35,9 +38,11 @@ export function ProductCard({ product }: { product: ShopProduct }) {
         {product.category && <p className="product-category">{product.category}</p>}
         {product.sponsor && <SponsorTag ad={product.sponsor} />}
         <Link href={`/shop/${product.slug}`} className="product-name">{product.name}</Link>
-        {(product.sizeGuide || product.description) && <p className="product-blurb">{(product.sizeGuide || product.description || "").slice(0, 140)}</p>}
+        {product.sizeGuide && <p className="product-size"><span>Size</span> {product.sizeGuide.slice(0, 90)}</p>}
+        {product.description && <p className="product-blurb">{product.description.slice(0, 140)}</p>}
         <p className="product-price">{naira(product.priceKobo)} <span>/ {product.unit}</span></p>
-        {low && <p className={`product-stock ${product.stockQty <= 0 ? "is-out" : ""}`}>{low}</p>}
+        {cartons && <p className="product-carton">Also in cartons of {cartons} kg</p>}
+        <p className={`product-stock ${soldOut ? "is-out" : low ? "is-low" : "is-in"}`}>{low ?? "In stock"}</p>
         <AddToCart product={product} />
       </div>
     </article>
