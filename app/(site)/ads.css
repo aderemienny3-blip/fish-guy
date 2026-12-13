@@ -13,7 +13,7 @@
 .site-root .ad-image-row img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid #29271f; }
 .site-root .ad-popup-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.7); }
 .site-root .ad-popup { position: relative; width: min(380px, 100%); display: grid; gap: 10px; padding: 18px; border: 1px solid rgba(212,175,55,.6); border-radius: 14px; background: #141414; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-.site-root .ad-popup h3 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: 26px; color: #f5f1e6; }
+.site-root .ad-popup h3 { margin: 0; font-family: var(--font-display, Georgia, 'Times New Roman', serif); font-weight: 400; font-size: 26px; color: #f5f1e6; }
 .site-root .ad-popup-art { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: #0a0a0a; }
 .site-root .ad-popup-close { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #f5f1e6; cursor: pointer; }
 .site-root .ad-label { margin: 0; color: #9a9585; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }

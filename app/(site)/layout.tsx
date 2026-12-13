@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { MiniPlayer, MusicPlayerProvider } from "@/components/music/music-player";
-import { SiteFooter, SiteHeader } from "@/components/music/site-shell";
+import { SiteBottomNav, SiteFooter, SiteHeader } from "@/components/music/site-shell";
 import { CartProvider } from "@/components/shop/cart";
 import { FestivePopup, FestiveRibbon } from "@/components/shop/festive-popup";
 import { AdPopup } from "@/components/ads/ad-popup";
+import "./tokens.css";
 import "./ads.css";
 import "./hero.css";
 import { PwaBoot } from "@/components/shop/pwa";
@@ -28,6 +29,7 @@ import "./trust.css";
 import "./track.css";
 import "./messages.css";
 import "./player-layout.css";
+import "./nav.css";
 import { SourceCapture } from "@/components/track/source-capture";
 import { MetaPixel } from "@/components/track/meta-pixel";
 import { ConsentBanner } from "@/components/track/consent-banner";
@@ -49,15 +51,18 @@ export const viewport: Viewport = { colorScheme: "dark", themeColor: "#0A0A0A" }
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="site-root">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <CartProvider>
         <MusicPlayerProvider>
           <div className="site-shell">
             <FestiveRibbon />
             <SiteHeader />
+            <span id="main-content" tabIndex={-1} />
             {children}
             <SiteFooter />
           </div>
           <MiniPlayer />
+          <SiteBottomNav />
           <WhatsAppFloat />
           <FestivePopup />
           <AdPopup />

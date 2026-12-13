@@ -1,0 +1,47 @@
+/* Fish Guy design tokens (Phase 1).
+   One place for the brand colours, type, spacing and sizes. New and changed styles use these names;
+   older stylesheets keep working and are moved over page by page in later phases. Scoped to the site, never the admin. */
+.site-root {
+  /* Colour */
+  --ink: #0a0a0a;          /* page background */
+  --surface: #141414;      /* raised panels, cards, header menus */
+  --surface-2: #1c1b17;    /* inputs, hover rows */
+  --paper: #f5f1e6;        /* main text on dark */
+  --gold: #d4af37;         /* accent, links, focus */
+  --gold-hover: #f5c84c;
+  --text: #f5f1e6;
+  --text-soft: #c4beaf;    /* secondary text, 10.7:1 on ink */
+  --muted: #9a9585;        /* tertiary text, 6.6:1 on ink. Never use anything dimmer for words. */
+  --line: rgba(245, 241, 230, .1);
+  --line-strong: rgba(245, 241, 230, .22);
+  --focus: #f5c84c;
+  --whatsapp: #25d366;
+
+  /* Type */
+  --font-display: var(--font-display-loaded, Georgia), Georgia, 'Times New Roman', serif;
+  --font-body: var(--font-body-loaded, system-ui), system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+
+  /* Space (4px steps) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Shape */
+  --radius-sm: 2px;
+  --radius-md: 8px;
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 150ms;
+  --t-base: 200ms;
+
+  /* Layout */
+  --header-h: 60px;
+  --bottom-nav-h: 0px;     /* set to a real height on phones in nav.css */
+  --tap: 44px;             /* minimum touch target */
+}

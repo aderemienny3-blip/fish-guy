@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { slugifyCategory } from "./format";
 import { liveCampaigns, type AdView } from "@/lib/ads/data";
+import { matchesQuery, normalizeQuery } from "./search";
 
 export type ShopProduct = {
   id: string;
@@ -53,7 +54,7 @@ async function topProductIds(): Promise<Set<string>> {
   return new Set(rows.filter((r) => (r._sum.quantity ?? 0) > 0).map((r) => r.productId));
 }
 
-export async function getShopData(categorySlug?: string) {
+export async function getShopData(categorySlug?: string, query?: string) {
   const [rows, top, stickers] = await Promise.all([
     db.product.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     topProductIds(),
@@ -68,7 +69,9 @@ export async function getShopData(categorySlug?: string) {
     if (found) found.count++;
     else categories.push({ label: p.category, slug: p.categorySlug, count: 1 });
   }
-  const products = categorySlug ? all.filter((p) => p.categorySlug === categorySlug) : all;
+  const q = normalizeQuery(query);
+  const byCategory = categorySlug ? all.filter((p) => p.categorySlug === categorySlug) : all;
+  const products = q ? byCategory.filter((p) => matchesQuery(p, q)) : byCategory;
   return { products, categories, hasAny: all.length > 0, addOns };
 }
 

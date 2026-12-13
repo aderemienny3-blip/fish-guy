@@ -3,40 +3,31 @@ import { FooterContact } from '@/components/legal/footer-contact'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Disc3 } from 'lucide-react'
-import { CartDrawer } from '@/components/shop/cart-drawer'
-import { PlayMusicButton } from '@/components/music/play-music-button'
+import { BottomNav, SiteHeaderBar } from '@/components/nav/site-nav'
+import { getNavCategories } from '@/lib/shop/nav'
 import { getSiteFlags } from '@/lib/site-flags'
 import { fmt12 } from '@/lib/admin/format'
 
 export async function SiteHeader() {
+  const [flags, categories] = await Promise.all([getSiteFlags(), getNavCategories()])
+  const hours = `Open ${fmt12(flags.openMinute)} – ${fmt12(flags.closeMinute)}`
+  return <SiteHeaderBar music={flags.music} categories={categories} hours={hours} />
+}
+
+/** Quick links along the bottom of the screen on phones. Hidden by CSS on wider screens. */
+export async function SiteBottomNav() {
   const flags = await getSiteFlags()
-  const music = flags.music
-  return (
-    <header className="site-header">
-      <Link href="/" className="brand-lockup" aria-label="Fish Guy home">
-        <span className="brand-wordmark"><strong>FISH GUY</strong></span>
-      </Link>
-      <nav className="main-nav" aria-label="Main navigation">
-        <Link href="/shop" className="nav-link">Shop</Link>
-        <Link href="/orders" className="nav-link">Orders</Link>
-        <Link href="/account" className="nav-link">Account</Link>
-        {music && <Link href="/sounds" className="nav-link">Sounds</Link>}
-      </nav>
-      <div className="header-utilities">
-        <span className="store-status"><span className="store-status-dot" aria-hidden="true" />Open {fmt12(flags.openMinute)} – {fmt12(flags.closeMinute)}</span>
-        {music && <PlayMusicButton variant="header" />}
-        <CartDrawer />
-      </div>
-    </header>
-  )
+  return <BottomNav music={flags.music} />
 }
 
 export async function SiteFooter() {
-  const music = (await getSiteFlags()).music
+  const flags = await getSiteFlags()
+  const music = flags.music
   return (
     <footer className="site-footer">
       <Link href="/" className="footer-brand">FISH GUY</Link>
       <p>{music ? "Frozen food for Lagos. Independent sounds for the kitchen." : "Frozen food for Lagos."}</p>
+      <p className="footer-hours">Open {fmt12(flags.openMinute)} – {fmt12(flags.closeMinute)}</p>
       <FooterContact />
       <div className="footer-groups">
         <div className="footer-group">
