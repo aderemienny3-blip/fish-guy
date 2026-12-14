@@ -7,6 +7,7 @@ import { naira } from "@/lib/shop/format";
 import { ClearCart } from "@/components/shop/clear-cart";
 import { PurchaseEvent } from "@/components/track/pixel-event";
 import { PaymentCountdown } from "@/components/shop/payment-countdown";
+import { CheckoutProgress } from "@/components/shop/checkout-progress";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,8 @@ export default async function OrderPage({ params }: { params: Promise<{ referenc
       {PAID_STATES.has(order.status) && <PurchaseEvent reference={order.reference} valueKobo={order.totalKobo} items={order.items.map((i) => ({ id: i.productId, quantity: i.quantity, priceKobo: i.unitPriceKobo }))} />}
       <p className="eyebrow">ORDER {order.reference}</p>
       <h1>{LABEL[order.status] ?? order.status}</h1>
+      {order.status === "PENDING_PAYMENT" && <CheckoutProgress current="payment" />}
+      {order.status === "PAID" && <CheckoutProgress current="confirmation" complete />}
       {PAID_STATES.has(order.status) && <ProblemWindow className="utility-intro" />}
 
       {order.status === "PENDING_PAYMENT" && (

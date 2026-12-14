@@ -82,6 +82,17 @@ export async function getShopData(categorySlug?: string, query?: string, options
   return { products, categories, hasAny: all.length > 0, addOns, totalBeforeFilters: matched.length };
 }
 
+/** Live, in-stock, non-add-on products for these ids, in the same order as the ids. Used by "Customers also buy". */
+export async function getProductsByIds(ids: string[]): Promise<ShopProduct[]> {
+  if (ids.length === 0) return [];
+  const [rows, top] = await Promise.all([
+    db.product.findMany({ where: { id: { in: ids }, active: true, isAddOn: false, stockQty: { gt: 0 } } }),
+    topProductIds(),
+  ]);
+  const byId = new Map(rows.map((r) => [r.id, toView(r, top)]));
+  return ids.flatMap((id) => { const v = byId.get(id); return v ? [v] : []; });
+}
+
 export async function getProductBySlug(slug: string) {
   const [p, top] = await Promise.all([db.product.findFirst({ where: { slug, active: true } }), topProductIds()]);
   return p ? toView(p, top) : null;

@@ -1,0 +1,104 @@
+/* Phase 3: cart toast, phone cart bars, "Customers also buy", checkout progress.
+   Loaded after nav.css and discovery.css. Uses the tokens from tokens.css. Phones are the first design; wider screens add to it. */
+
+/* ───── Phone bars above the player: the shop-list cart bar and the product-page buy bar ───── */
+.site-root .cart-bar, .site-root .sticky-buy { display: none; }
+
+@media (max-width: 820px) {
+  /* Anything that floats makes room for the bar while it is on screen (the :has rule only matches then). */
+  .site-root:has(.cart-bar, .sticky-buy) { --buy-bar-h: 60px; }
+
+  .site-root .cart-bar, .site-root .sticky-buy {
+    position: fixed; left: 0; right: 0; z-index: 44;
+    bottom: calc(var(--bottom-nav-h) + var(--player-h, 96px));
+    box-sizing: border-box; height: 60px; padding: 0 var(--space-3);
+    display: flex; align-items: center; gap: var(--space-3);
+    background: var(--surface); border-top: 1px solid var(--line-strong);
+  }
+  .site-root .cart-bar-icon { flex: 0 0 auto; width: 22px; height: 22px; color: var(--gold); }
+  .site-root .cart-bar-info, .site-root .sticky-buy-info { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; gap: 2px; }
+  .site-root .cart-bar-info strong, .site-root .sticky-buy-info strong {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--paper); font-size: 14px; font-weight: 600; line-height: 1.2;
+  }
+  .site-root .cart-bar-info span, .site-root .sticky-buy-info span { color: var(--gold); font-size: 13px; line-height: 1.2; }
+  .site-root .cart-bar .button, .site-root .sticky-buy .button {
+    flex: 0 0 auto; min-height: var(--tap); padding: 0 var(--space-4); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .site-root .sticky-buy .button svg { width: 16px; height: 16px; }
+}
+
+/* Everything that floats (and the page's own bottom padding) leaves room for a bar that is showing. */
+.site-root .site-shell { padding-bottom: calc(var(--player-h, 96px) + 76px + var(--bottom-nav-h) + var(--buy-bar-h, 0px)); }
+.site-root .wa-float { bottom: calc(var(--bottom-nav-h) + var(--player-h, 96px) + 14px + var(--buy-bar-h, 0px)); }
+.site-root .consent-banner, .site-root .install-bar, .site-root .biz-bar { bottom: calc(var(--bottom-nav-h) + var(--player-h, 96px) + 12px + var(--buy-bar-h, 0px)); }
+
+/* ───── "Added to cart" toast ───── */
+.site-root .cart-toast-region {
+  position: fixed; z-index: 70; left: var(--space-3); right: var(--space-3);
+  bottom: calc(var(--bottom-nav-h) + var(--player-h, 96px) + var(--buy-bar-h, 0px) + var(--space-3));
+  display: flex; justify-content: center; pointer-events: none;
+}
+.site-root .cart-toast {
+  pointer-events: auto; box-sizing: border-box; width: min(100%, 440px);
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: var(--surface-2); border: 1px solid var(--gold); border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+}
+.site-root .cart-toast-icon { flex: 0 0 auto; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--gold); color: var(--ink); box-sizing: content-box; }
+.site-root .cart-toast-text { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; gap: 2px; }
+.site-root .cart-toast-text strong { color: var(--paper); font-size: 14px; font-weight: 600; line-height: 1.2; }
+.site-root .cart-toast-text span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; /* long names wrap to two lines instead of being cut to one */
+  color: var(--text-soft); font-size: 13px; line-height: 1.25;
+}
+.site-root .cart-toast-view {
+  flex: 0 0 auto; min-height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--gold); border-radius: 999px;
+  background: transparent; color: var(--gold); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.site-root .cart-toast-view:hover { background: rgba(212, 175, 55, .12); }
+.site-root .cart-toast-close {
+  flex: 0 0 auto; display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0;
+  border: 0; background: transparent; color: var(--text-soft); cursor: pointer;
+}
+.site-root .cart-toast-close:hover { color: var(--paper); }
+.site-root .cart-toast-close svg { width: 18px; height: 18px; }
+
+@media (min-width: 821px) {
+  /* On wider screens the toast sits bottom-left, above the player, clear of the WhatsApp button on the right */
+  .site-root .cart-toast-region { right: auto; left: var(--space-4); bottom: calc(var(--player-h, 96px) + var(--space-4)); justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-root .cart-toast { animation: cart-toast-in var(--t-base) var(--ease); }
+  @keyframes cart-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .site-root .cart-bar, .site-root .sticky-buy { animation: cart-toast-in var(--t-base) var(--ease); }
+}
+
+/* ───── Customers also buy ───── */
+.site-root .also-bought { margin-top: var(--space-7); }
+.site-root .also-bought h2 { margin: 0 0 var(--space-1); font-family: var(--font-display); font-size: 26px; font-weight: 400; line-height: 1.2; }
+.site-root .also-bought > p { margin: 0 0 var(--space-4); color: var(--muted); font-size: 14px; }
+
+/* ───── Checkout progress: Cart, Delivery, Payment, Confirmation ───── */
+.site-root .checkout-progress {
+  list-style: none; margin: var(--space-4) 0 var(--space-5); padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.site-root .checkout-progress li {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-width: 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.25;
+}
+.site-root .checkout-progress li:not(:first-child)::before { /* the line from the previous dot to this one */
+  content: ""; position: absolute; top: 13px; right: 50%; width: 100%; height: 2px; background: var(--line-strong);
+}
+.site-root .checkout-progress li.is-done::before, .site-root .checkout-progress li.is-current::before { background: var(--gold); }
+.site-root .cp-dot {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box;
+  border: 2px solid var(--line-strong); border-radius: 50%; background: var(--ink); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1;
+}
+.site-root .cp-dot svg { width: 14px; height: 14px; }
+.site-root .checkout-progress li.is-done { color: var(--text-soft); }
+.site-root .checkout-progress li.is-done .cp-dot { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+.site-root .checkout-progress li.is-current { color: var(--paper); font-weight: 600; }
+.site-root .checkout-progress li.is-current .cp-dot { border-color: var(--gold); color: var(--gold); }
+.site-root .cp-label { overflow-wrap: anywhere; }
+.site-root .cp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

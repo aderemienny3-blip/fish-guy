@@ -9,8 +9,8 @@ import type { AddOnItem } from "@/lib/shop/addons";
 
 const MAX_PER_ORDER = 50;
 
-function AddOnChip({ item, openCart }: { item: AddOnItem; openCart: boolean }) {
-  const { add, setOpen, lines } = useCart();
+function AddOnChip({ item }: { item: AddOnItem }) {
+  const { add, lines } = useCart();
   const maxQty = Math.min(item.stockQty, MAX_PER_ORDER);
   const inCart = lines.find((l) => l.productId === item.id)?.qty ?? 0;
   const full = inCart >= maxQty;
@@ -31,7 +31,6 @@ function AddOnChip({ item, openCart }: { item: AddOnItem; openCart: boolean }) {
         aria-label={inCart > 0 ? `Add another ${item.name}, ${inCart} in cart` : `Add ${item.name} to your order`}
         onClick={() => {
           add({ productId: item.id, slug: item.slug, name: item.name, priceKobo: item.priceKobo, unit: item.unit, imageUrl: item.imageUrl, maxQty }, 1);
-          if (openCart) setOpen(true);
         }}
       >
         {inCart > 0 ? <><Check aria-hidden="true" /> {inCart}</> : <Plus aria-hidden="true" />}
@@ -47,7 +46,7 @@ export function AddOnShelf({ items, title, note }: { items: AddOnItem[]; title: 
     <section className="addon-shelf" aria-label={title}>
       <h2>{title}</h2>
       {note && <p>{note}</p>}
-      <ul>{items.map((i) => <AddOnChip key={i.id} item={i} openCart />)}</ul>
+      <ul>{items.map((i) => <AddOnChip key={i.id} item={i} />)}</ul>
     </section>
   );
 }
@@ -74,7 +73,7 @@ export function CartAddOns() {
   return (
     <section className="addon-drawer" aria-label="Add to your order">
       <h3>Add to your order</h3>
-      <ul>{show.map((i) => <AddOnChip key={i.id} item={i} openCart={false} />)}</ul>
+      <ul>{show.map((i) => <AddOnChip key={i.id} item={i} />)}</ul>
     </section>
   );
 }

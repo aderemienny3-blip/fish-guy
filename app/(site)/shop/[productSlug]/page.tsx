@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { CartonButton } from "@/components/shop/carton-button";
-import { ProductImage, stockLabel } from "@/components/shop/product-card";
+import { ProductCard, ProductImage, stockLabel } from "@/components/shop/product-card";
+import { StickyBuy } from "@/components/shop/sticky-buy";
+import { getAlsoBought } from "@/lib/shop/related";
 import { getProductBySlug } from "@/lib/shop/data";
 import { getAddOns } from "@/lib/shop/addons";
 import { AddOnShelf } from "@/components/shop/addon-shelf";
@@ -32,6 +34,7 @@ export default async function ProductPage({ params }: Props) {
   const rating = await getReviewSummary(p.id);
   const low = stockLabel(p);
   const addOns = p.isAddOn ? [] : await getAddOns();
+  const alsoBought = p.isAddOn ? [] : await getAlsoBought(p.id);
 
   return (
     <main className="page-width product-page">
@@ -65,7 +68,15 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </section>
       <ReviewsSection productId={p.id} />
+      {alsoBought.length > 0 && (
+        <section className="also-bought" aria-labelledby="also-bought-title">
+          <h2 id="also-bought-title">Customers also buy</h2>
+          <p>Other products that were in the same paid orders as this one.</p>
+          <div className="product-grid">{alsoBought.map((x) => <ProductCard key={x.id} product={x} />)}</div>
+        </section>
+      )}
       <AddOnShelf items={addOns} title="Goes well with this" note="Add ponmo, plantain and more in one tap." />
+      <StickyBuy product={p} />
     </main>
   );
 }

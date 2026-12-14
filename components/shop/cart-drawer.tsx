@@ -25,7 +25,7 @@ export function CartDrawer() {
     <>
       <button className="cart-trigger" type="button" aria-label={`Open cart, ${count} items`} aria-haspopup="dialog" aria-expanded={isOpen} onClick={() => setOpen(true)}>
         <ShoppingBag aria-hidden="true" />
-        <span className="cart-count" aria-hidden="true">{count}</span>
+        {count > 0 && <span className="cart-count" aria-hidden="true">{count}</span>}
       </button>
       <dialog
         ref={dialogRef}

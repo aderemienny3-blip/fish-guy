@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { CheckoutClient } from "@/components/shop/checkout-client";
+import { CheckoutProgress } from "@/components/shop/checkout-progress";
 import { ShopEmptyState } from "@/components/shop/shop-empty-state";
 import { getStudentRules } from "@/lib/student";
 import { getActivePromo } from "@/lib/festive";
@@ -28,6 +29,7 @@ export default async function CheckoutPage() {
     <main className="page-width utility-page">
       <p className="eyebrow">SECURE CHECKOUT</p>
       <h1>{pickupZone ? "Delivery or pickup" : "Delivery details"}</h1>
+      <CheckoutProgress current="delivery" requireCart />
       {(zones.length === 0 && !pickupZone) || slots.length === 0 ? (
         <ShopEmptyState
           title="Delivery is not open for booking yet"
